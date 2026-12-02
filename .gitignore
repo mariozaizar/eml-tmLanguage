@@ -4,6 +4,10 @@
 .LSOverride
 ._*
 
+# Sublime Text
+*.sublime-workspace
+*.sublime-project
+
 # TextMate
 .tm_properties
 

@@ -10,8 +10,8 @@ We must be able to understand the design of your change from this description. I
 
 - [ ] Kept `email.tmBundle/Syntaxes/email.YAML-tmLanguage` and compiled `email.tmBundle/Syntaxes/email.tmLanguage` (plist) synchronized (if modifying grammar rules)
 - [ ] Validated XML plist syntax for `email.tmBundle/info.plist` and `email.tmBundle/Syntaxes/email.tmLanguage`
-- [ ] Verified scope names follow the [TextMate Language Grammar Naming Conventions](https://macromates.com/manual/en/language_grammars#naming_conventions)
-- [ ] Checked visual rendering in TextMate with `tests/fixtures/email.eml`
+- [ ] Verified scope names follow the [TextMate Language Grammar Naming Conventions](https://macromates.com/manual/en/language_grammars#naming_conventions) / [Sublime Text Scope Naming Guidelines](https://www.sublimetext.com/docs/scope_naming.html)
+- [ ] Checked visual rendering in Sublime Text 3 and/or TextMate 2 with `tests/fixtures/`
 
 ### Benefits
 

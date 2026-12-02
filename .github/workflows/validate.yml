@@ -1,4 +1,4 @@
-name: Validate Bundle
+name: Validate Grammar
 
 on:
   push:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Validate TextMate Bundle & YAML
+    name: Validate tmLanguage Bundle & YAML
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

@@ -1,25 +1,26 @@
-# Email.tmBundle
+# eml-tmLanguage
 
-**Email syntax highlighting for TextMate 2.**
+**Email syntax highlighting for Sublime Text 3 and TextMate 2.**
 
-![Email.tmBundle preview](.github/social.png)
+![eml-tmLanguage preview](.github/social.png)
 
-Syntax highlighting grammar (`eml-tmLanguage`) for raw `.eml`, `.msg`, `.mbx`, and `.mboxz` email files in [TextMate](https://macromates.com/).
+A `.tmLanguage` grammar (`email.tmBundle`) for raw `.eml`, `.msg`, `.mbx`, and `.mboxz` email files, focused on **[Sublime Text 3](https://www.sublimetext.com/3)** with full compatibility for **[TextMate 2](https://macromates.com/)**.
 
 ---
 
 ## Screenshots
 
-![Email.tmBundle demo in TextMate](.github/demo.png)
+![eml-tmLanguage demo](.github/demo.png)
 
 ---
 
 ## Highlights
 
+- **Sublime Text 3 & TextMate 2 Native** — Uses the standard `.tmLanguage` XML property list grammar format with no Sublime Text 4 dependencies.
 - **RFC & Extension Headers** — Highlights standard RFC email headers, `X-*` extension headers, and authentication headers (`*-Signature`, `Authentication-Results`, `DomainKey-Signature`, `Received-SPF`).
 - **Addresses & MIME Delimiters** — Highlights email addresses (`user@domain`, `<user@domain>`) and MIME `boundary=` declarations.
 - **Encoded Content** — Recognizes Quoted-Printable hex escapes (`=XX`), Base64 encoded-words, and Base64 payload lines.
-- **Theme-Native** — Uses standard TextMate scopes so email files adapt naturally across light and dark themes.
+- **Theme-Native** — Uses standard scopes so email files adapt naturally across light and dark Sublime Text 3 and TextMate 2 color schemes.
 
 See **[FEATURES.md](FEATURES.md)** for full details on current support, and **[TODO.md](TODO.md)** for planned modernization and feature parity work.
 
@@ -27,24 +28,33 @@ See **[FEATURES.md](FEATURES.md)** for full details on current support, and **[T
 
 ## Installation
 
+### Sublime Text 3
+
+Clone this repository into your Sublime Text 3 `Packages` directory (macOS example):
+
+```bash
+git clone https://github.com/mariozaizar/eml-tmLanguage.git "$HOME/Library/Application Support/Sublime Text 3/Packages/Email"
+```
+
+### TextMate 2 (macOS)
+
 1. Download or clone this repository.
 2. Double-click `email.tmBundle` (or right-click and choose **Open With → TextMate**).
 3. Click **Yes** when prompted to install the **Email (TextMate)** bundle.
-4. Open any `.eml`, `.msg`, `.mbx`, or `.mboxz` file and confirm **Email (TextMate)** is active in the language menu.
 
-For manual installation via `git clone` into TextMate's `Bundles` directory, see **[INSTALL.md](INSTALL.md)**.
+For Linux/Windows Sublime Text 3 paths, local development symlinks, and verification steps, see **[INSTALL.md](INSTALL.md)**.
 
 ---
 
 ## FAQ
 
-### Looking for Sublime Text support?
+### Using Sublime Text 4 or `bat`?
 
-Sublime Text support moved to the dedicated **[email.sublime-syntax](https://github.com/mariozaizar/email.sublime-syntax)** repository (available via Package Control as **EML (E-Mail)**). This repository focuses exclusively on TextMate (`email.tmBundle` / `.tmLanguage`).
+Sublime Text 4 (Build 4143+) and `bat` are supported by the dedicated **[email.sublime-syntax](https://github.com/mariozaizar/email.sublime-syntax)** repository (available on Package Control as **EML (E-Mail)**). `eml-tmLanguage` focuses on **Sublime Text 3** and **TextMate 2** via `.tmLanguage`.
 
-### Why does this bundle include both `.YAML-tmLanguage` and `.tmLanguage`?
+### Why does this repository include both `.YAML-tmLanguage` and `.tmLanguage`?
 
-`email.YAML-tmLanguage` is the human-readable YAML source format, while `email.tmLanguage` is the XML property list consumed directly by TextMate. See **[CONTRIBUTING.md](CONTRIBUTING.md)** for details.
+`email.YAML-tmLanguage` is the human-readable YAML source format, while `email.tmLanguage` is the XML property list consumed directly by Sublime Text 3 and TextMate 2. See **[CONTRIBUTING.md](CONTRIBUTING.md)** for details.
 
 ---
 

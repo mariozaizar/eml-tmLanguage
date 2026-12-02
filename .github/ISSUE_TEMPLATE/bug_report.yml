@@ -1,5 +1,5 @@
 name: Bug report
-description: Report incorrect highlighting, parsing errors, or bundle installation issues in TextMate
+description: Report incorrect highlighting, parsing errors, or installation issues in Sublime Text 3 or TextMate 2
 labels: ["bug"]
 body:
   - type: markdown
@@ -13,7 +13,7 @@ body:
     attributes:
       label: What happened?
       description: Describe the bug and what you expected to happen instead.
-      placeholder: e.g. A header or MIME boundary isn't highlighted as expected in TextMate.
+      placeholder: e.g. A header or MIME boundary isn't highlighted as expected in Sublime Text 3 or TextMate 2.
     validations:
       required: true
 
@@ -26,21 +26,32 @@ body:
     validations:
       required: true
 
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where does this occur?
+      options:
+        - Sublime Text 3
+        - TextMate 2
+        - Both Sublime Text 3 and TextMate 2
+    validations:
+      required: true
+
   - type: input
     id: version
     attributes:
-      label: TextMate version, bundle version & macOS version
-      description: Include your TextMate build, `eml-tmLanguage` version, and macOS version.
-      placeholder: e.g. TextMate 2.0.23, eml-tmLanguage v0.2.1, macOS 15
+      label: Editor version, package version & OS
+      description: Include your OS, `eml-tmLanguage` version, and Sublime Text 3 build or TextMate 2 version.
+      placeholder: e.g. Sublime Text 3 Build 3211, eml-tmLanguage v0.2.1, macOS 15
     validations:
       required: true
 
   - type: input
     id: theme
     attributes:
-      label: Theme
+      label: Color scheme / theme
       description: Optional — helpful for highlighting or contrast issues.
-      placeholder: e.g. Tomorrow Night, Dawn, Mac Classic
+      placeholder: e.g. Mariana, Monokai, Tomorrow Night
     validations:
       required: false
 
@@ -48,6 +59,6 @@ body:
     id: context
     attributes:
       label: Additional context
-      description: Screenshots, scope output (`Ctrl+Shift+P` in TextMate), or extra notes.
+      description: Screenshots, scope output (`Cmd+Option+P` / `Ctrl+Alt+Shift+P` in Sublime Text 3, or `Ctrl+Shift+P` in TextMate 2), or extra notes.
     validations:
       required: false

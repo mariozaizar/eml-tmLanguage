@@ -6,21 +6,31 @@ Thank you for considering contributing to `eml-tmLanguage` (`email.tmBundle`)!
 
 ## Development Setup
 
-To test changes live in TextMate:
+### Sublime Text 3 (Primary)
+Symlink or clone this repository into your Sublime Text 3 `Packages` directory so grammar edits reload immediately:
+- **macOS**:
+  ```bash
+  ln -s "$PWD" "$HOME/Library/Application Support/Sublime Text 3/Packages/Email"
+  ```
+- **Linux**:
+  ```bash
+  ln -s "$PWD" "$HOME/.config/sublime-text-3/Packages/Email"
+  ```
+- **Windows**: Clone or junction this directory to `%APPDATA%\Sublime Text 3\Packages\Email`.
 
-1. Clone this repository and symlink `email.tmBundle` into TextMate's `Bundles` directory:
-   ```bash
-   mkdir -p "$HOME/Library/Application Support/TextMate/Bundles"
-   ln -s "$PWD/email.tmBundle" "$HOME/Library/Application Support/TextMate/Bundles/email.tmBundle"
-   ```
-2. Open TextMate and verify that **Email (TextMate)** appears under **Settings → Bundles**.
+### TextMate 2 (macOS)
+Symlink `email.tmBundle` into TextMate's `Bundles` directory:
+```bash
+mkdir -p "$HOME/Library/Application Support/TextMate/Bundles"
+ln -s "$PWD/email.tmBundle" "$HOME/Library/Application Support/TextMate/Bundles/email.tmBundle"
+```
 
 ---
 
 ## Editing & Compiling the Grammar
 
 - **YAML source**: `email.tmBundle/Syntaxes/email.YAML-tmLanguage`
-- **Compiled XML plist**: `email.tmBundle/Syntaxes/email.tmLanguage` (consumed by TextMate)
+- **Compiled XML plist**: `email.tmBundle/Syntaxes/email.tmLanguage` (consumed directly by Sublime Text 3 and TextMate 2)
 
 Whenever you update `email.YAML-tmLanguage`, regenerate `email.tmLanguage` so both files stay synchronized:
 
@@ -34,27 +44,29 @@ Whenever you update `email.YAML-tmLanguage`, regenerate `email.tmLanguage` so bo
 
 ## Testing & Verifying Changes
 
-### 1. Validate Bundle Files
+### 1. Validate Bundle & Grammar Files
 Validate that all XML property list files and the YAML source parse cleanly:
 ```bash
 python3 -c 'import plistlib; plistlib.load(open("email.tmBundle/info.plist", "rb")); plistlib.load(open("email.tmBundle/Syntaxes/email.tmLanguage", "rb")); print("OK")'
 ```
 
 ### 2. Visual Verification
-Open the sample email in [tests/fixtures/email.eml](tests/fixtures/email.eml) in TextMate and verify highlighting across headers, MIME boundaries, HTML, and Base64 payloads.
+Open sample emails in [tests/fixtures/](tests/fixtures/) (starting with [tests/fixtures/email.eml](tests/fixtures/email.eml)) in **Sublime Text 3** and **TextMate 2** to verify highlighting across headers, MIME boundaries, HTML, and Base64 payloads.
 
-### 3. Inspecting Scopes in TextMate
-Place the caret over any token in an email file and press:
-- <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>
+### 3. Inspecting Scopes
+Place the cursor over any token in an email file and press:
+- **Sublime Text 3 (macOS)**: <kbd>Cmd</kbd> + <kbd>Option</kbd> + <kbd>P</kbd>
+- **Sublime Text 3 (Windows / Linux)**: <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>
+- **TextMate 2 (macOS)**: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>
 
-TextMate displays the exact scope hierarchy at the caret position in a tooltip.
+The status bar or tooltip displays the exact scope hierarchy at that position.
 
 ---
 
 ## Guidelines & Best Practices
 
-- **Scope Naming**: Follow the [TextMate Language Grammar Naming Conventions](https://macromates.com/manual/en/language_grammars#naming_conventions) so themes color tokens consistently across light and dark color schemes.
-- **TextMate Compatibility**: Keep syntax rules compatible with TextMate 2's Oniguruma `.tmLanguage` format (do not introduce Sublime Text-only keys such as `push`, `pop`, `with_prototype`, or `extends`).
+- **Scope Naming**: Follow the [Sublime Text Scope Naming Guidelines](https://www.sublimetext.com/docs/scope_naming.html) and [TextMate Language Grammar Naming Conventions](https://macromates.com/manual/en/language_grammars#naming_conventions) so color schemes render tokens consistently across light and dark modes.
+- **Sublime Text 3 & TextMate 2 Compatibility**: Keep syntax rules compatible with the standard `.tmLanguage` Oniguruma format (do not introduce `.sublime-syntax` or Sublime Text 4-only keys such as `push`, `pop`, `set`, `with_prototype`, `extends`, or `version: 2`).
 - **Regular Expressions**: Avoid unbounded quantifier nesting (`(a+)+`) or ambiguous overlapping branches to prevent catastrophic backtracking (ReDoS).
 
 ---
@@ -96,6 +108,7 @@ For versioning conventions, changelog management, and automated release details,
 
 ## References
 
+- [Sublime Text Scope Naming Guidelines](https://www.sublimetext.com/docs/scope_naming.html)
 - [TextMate Language Grammars Manual](https://macromates.com/manual/en/language_grammars)
 - [TextMate Scope Naming Conventions](https://macromates.com/manual/en/language_grammars#naming_conventions)
 - [RFC 5322: Internet Message Format](https://tools.ietf.org/html/rfc5322)

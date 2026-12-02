@@ -6,28 +6,28 @@ This document provides operational context, technical constraints, verification 
 
 ## 1. Project Overview
 
-`eml-tmLanguage` (`email.tmBundle`) is a TextMate 2 bundle and language grammar for email message formats (`.eml`, `.msg`, `.mbx`, `.mboxz`).
+`eml-tmLanguage` (`email.tmBundle`) is a `.tmLanguage` syntax package and bundle for email message formats (`.eml`, `.msg`, `.mbx`, `.mboxz`) targeting **Sublime Text 3** (primary) and **TextMate 2**.
 
 ### Key Components
 
 - **`email.tmBundle/info.plist`**: Bundle metadata (name, UUID, description, maintainer contact).
-- **`email.tmBundle/Syntaxes/email.YAML-tmLanguage`**: Human-editable YAML source for the TextMate email grammar.
-- **`email.tmBundle/Syntaxes/email.tmLanguage`**: Compiled TextMate XML property list (`.plist`) grammar consumed directly by TextMate.
-- **`tests/fixtures/email.eml`**: Sanitized multipart email fixture used for visual verification in TextMate.
-- **`TODO.md`**: Feature parity backlog tracking TextMate-compatible improvements ported from `email.sublime-syntax`.
+- **`email.tmBundle/Syntaxes/email.YAML-tmLanguage`**: Human-editable YAML source for the `.tmLanguage` email grammar.
+- **`email.tmBundle/Syntaxes/email.tmLanguage`**: Compiled XML property list (`.plist`) grammar consumed directly by Sublime Text 3 and TextMate 2.
+- **`tests/fixtures/*.eml`**: Sanitized email fixtures used for visual verification in Sublime Text 3 and TextMate 2.
+- **`TODO.md`**: Feature parity backlog tracking Sublime Text 3 & TextMate 2-compatible improvements ported from `email.sublime-syntax`.
 
 ---
 
 ## 2. Technical Guidelines & Constraints for Agents
 
 ### Scope Naming
-- Strictly follow the [TextMate Language Grammar Naming Conventions](https://macromates.com/manual/en/language_grammars#naming_conventions).
+- Strictly follow the [Sublime Text Scope Naming Guidelines](https://www.sublimetext.com/docs/scope_naming.html) and [TextMate Language Grammar Naming Conventions](https://macromates.com/manual/en/language_grammars#naming_conventions).
 - Do not invent non-standard root scopes. Attach scopes to standard selectors (e.g., `keyword.other.eml`, `constant.numeric.ip-address.*`, `comment.block.eml`, `markup.underline.link.*`).
-- Themes depend on standard hierarchical scope prefixes for proper rendering across dark and light modes.
+- Color schemes and themes depend on standard hierarchical scope prefixes for proper rendering across dark and light modes.
 
-### TextMate Format & Grammar Sync
+### `.tmLanguage` Format & Grammar Sync
 - Keep `email.tmBundle/Syntaxes/email.YAML-tmLanguage` and `email.tmBundle/Syntaxes/email.tmLanguage` synchronized whenever modifying grammar rules.
-- Never use Sublime Text-only grammar keys (`push`, `pop`, `set`, `with_prototype`, `extends`, `version: 2`) in TextMate grammars. Use standard TextMate `match`, `begin`/`end`, `captures`, `repository`, and `include` constructs compatible with Oniguruma.
+- Never use `.sublime-syntax` or Sublime Text 4-only grammar keys (`push`, `pop`, `set`, `with_prototype`, `extends`, `version: 2`) in `.tmLanguage` grammars. Use standard `.tmLanguage` `match`, `begin`/`end`, `captures`, `repository`, and `include` constructs compatible with Oniguruma in both Sublime Text 3 and TextMate 2.
 
 ### Regular Expressions & ReDoS Guardrails
 - Avoid unbounded quantifier nesting (`(?:a+)+`) or ambiguous overlapping regex branches that can cause catastrophic backtracking.
@@ -69,7 +69,7 @@ python3 -c 'import yaml; yaml.safe_load(open("email.tmBundle/Syntaxes/email.YAML
   - AI agents **must** do all the work required to prepare a complete release in their PRs.
   - Determine and propose the appropriate [Semantic Versioning](https://semver.org/) bump based on the scope of changes:
     - **Patch** (`0.2.x` -> `0.2.x+1`): Backwards-compatible bug fixes, test additions, documentation updates, or refactoring.
-    - **Minor** (`0.2.x` -> `0.3.0`): Backwards-compatible new features, new header grammars, or new bundle capabilities.
+    - **Minor** (`0.2.x` -> `0.3.0`): Backwards-compatible new features, new header grammars, or new bundle/editor capabilities.
     - **Major** (`0.x.y` -> `1.0.0`): Breaking changes, root scope migrations, or major architectural milestones.
   - Stage the proposed version directly in `CHANGELOG.md` with today's date in `YYYY-MM-DD` (e.g., `## [0.2.1] - 2026-12-02`), document all added/changed/fixed items under standard subheadings, and update the comparison links at the bottom of `CHANGELOG.md`.
   - Keep these entries synchronized and accurate as the PR evolves across commits and reviews.

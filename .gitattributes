@@ -44,3 +44,5 @@
 /SECURITY.md export-ignore
 /TODO.md export-ignore
 /tests export-ignore
+*.sublime-project export-ignore
+*.sublime-workspace export-ignore

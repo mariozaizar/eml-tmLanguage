@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an enhancement, new header grammar, or TextMate bundle capability
+description: Suggest an enhancement, new header grammar, or Sublime Text 3 / TextMate 2 capability
 labels: ["enhancement"]
 body:
   - type: textarea
@@ -15,7 +15,7 @@ body:
     id: solution
     attributes:
       label: Proposed behavior
-      description: Describe what you'd like to see in TextMate.
+      description: Describe what you'd like to see in Sublime Text 3 and/or TextMate 2.
     validations:
       required: true
 

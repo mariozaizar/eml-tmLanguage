@@ -14,7 +14,7 @@ This package follows [Semantic Versioning (SemVer)](https://semver.org/). Releas
 ## Pre-Release Checklist
 
 1. **Update `CHANGELOG.md`**: Move unreleased entries into a new `## [X.Y.Z] - YYYY-MM-DD` section and update the comparison links at the bottom.
-2. **Verify Checks**: Confirm all CI workflows pass and test `email.tmBundle` locally in TextMate.
+2. **Verify Checks**: Confirm all CI workflows pass and test locally in **Sublime Text 3** and **TextMate 2**.
 3. **Merge to `master`**: Merging the PR triggers the release automatically.
 
 ---

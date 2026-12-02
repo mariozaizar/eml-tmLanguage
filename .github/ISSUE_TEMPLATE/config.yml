@@ -5,7 +5,7 @@ contact_links:
     about: Please report security issues privately through GitHub Security Advisories instead of public issues.
   - name: Feature Guide & Documentation
     url: https://github.com/mariozaizar/eml-tmLanguage/blob/master/FEATURES.md
-    about: Browse currently supported email highlighting features in TextMate.
-  - name: Looking for Sublime Text 4?
+    about: Browse currently supported email highlighting features in Sublime Text 3 and TextMate 2.
+  - name: Looking for Sublime Text 4 or bat?
     url: https://github.com/mariozaizar/email.sublime-syntax
-    about: Sublime Text support moved to the dedicated email.sublime-syntax repository.
+    about: Sublime Text 4 and bat support live in the dedicated email.sublime-syntax repository.
