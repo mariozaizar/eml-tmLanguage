@@ -10,7 +10,13 @@ A `.tmLanguage` grammar (`email.tmBundle`) for raw `.eml`, `.msg`, `.mbx`, and `
 
 ## Screenshots
 
-![eml-tmLanguage demo](.github/demo.png)
+### Sublime Text 3 *(3.2.2)*
+
+![eml-tmLanguage demo in Sublime Text 3.2.2](.github/ST3-demo.png)
+
+### TextMate 2 *(2.0.23)*
+
+![eml-tmLanguage demo in TextMate 2.0.23](.github/TM2-demo.png)
 
 ---
 

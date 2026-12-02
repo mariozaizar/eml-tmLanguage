@@ -75,7 +75,7 @@ Backlog for bringing `eml-tmLanguage` (`email.tmBundle`) to feature parity with 
 
 - [ ] **Automated Grammar Tests**: Add CI-run scope assertion tests (e.g., Sublime Text 3 Build 3211 syntax test runner and/or `vscode-tmgrammar-test` Oniguruma runner) covering headers, `Received:` traces, encoded-words, nested multipart, non-multipart routing, and embedded formats.
 - [x] **Expanded Sanitized Fixtures (`tests/fixtures/*.eml`)**: Port sanitized test fixtures for addresses, international charsets, folded `Subject:` encoded-words, `Received:` traces, nested multipart, non-multipart HTML/image/plain/QP, Base64/QP decoding, and text attachments (`.eml`, `.ics`, `.diff`).
-- [ ] **Refresh Demo & Social Imagery**: Update `.github/demo.png` and `.github/social.png` after grammar modernization is complete.
+- [ ] **Refresh Demo & Social Imagery**: Update `.github/ST3-demo.png`, `.github/TM2-demo.png`, and `.github/social.png` after grammar modernization is complete.
 
 ---
 
