@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **Documentation Refresh (Sublime Text 3 & TextMate 2)**: Modernized `README.md`, `INSTALL.md`, `CONTRIBUTING.md`, `LICENSE.md`, `.github/CODEOWNERS`, `.github/FUNDING.yml`, and `.github/PULL_REQUEST_TEMPLATE.md` to align with `email.sublime-syntax`, position Sublime Text 3 (primary) and TextMate 2 support clearly, update sibling links (`email.sublime-syntax` for Sublime Text 4 & `bat`, `language-eml` for Pulsar), and use relative `.github/` image paths ([#9](https://github.com/mariozaizar/eml-tmLanguage/pull/9)).
-- **Asset & Fixture Reorganization**: Relocated `demo/social.png` → `.github/social.png`, replaced legacy `demo/textmate.png` with updated `.github/ST3-demo.png` (Sublime Text 3.2.2) and `.github/TM2-demo.png` (TextMate 2.0.23) screenshots, and consolidated email fixtures under `tests/fixtures/` ([#9](https://github.com/mariozaizar/eml-tmLanguage/pull/9)).
+- **Asset & Fixture Reorganization**: Replaced legacy `demo/social.png` with a refreshed dark-mode 1280×640 banner at `.github/social.png` matching `email.sublime-syntax`, replaced legacy `demo/textmate.png` with updated `.github/ST3-demo.png` (Sublime Text 3.2.2) and `.github/TM2-demo.png` (TextMate 2.0.23) screenshots, and consolidated email fixtures under `tests/fixtures/` ([#9](https://github.com/mariozaizar/eml-tmLanguage/pull/9)).
 
 ### Removed
 - **Unused Directories & Legacy Files**: Pruned empty placeholder directories inside `email.tmBundle/` (`Commands`, `Macros`, `Preferences`, `Snippets`, `Support`, `Templates`), retired the legacy `demo/` folder, and removed the misplaced `.github/ISSUE_TEMPLATE/pull-request.md` ([#9](https://github.com/mariozaizar/eml-tmLanguage/pull/9)).
