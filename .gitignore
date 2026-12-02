@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# TextMate
+.tm_properties
+
+# Editor backups / swap
+*~
+*.swp
+*.swo
+
+# Local build / test caches
+.cache/
+__pycache__/
+*.py[cod]

@@ -1,0 +1,53 @@
+name: Bug report
+description: Report incorrect highlighting, parsing errors, or bundle installation issues in TextMate
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue!
+        **Security vulnerabilities** should not be reported here — please use [GitHub Private Vulnerability Reporting](https://github.com/mariozaizar/eml-tmLanguage/security/advisories/new) instead.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+      placeholder: e.g. A header or MIME boundary isn't highlighted as expected in TextMate.
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: Minimal email sample
+      description: Paste a minimal, sanitized `.eml` snippet that reproduces the issue (remove any private data).
+      render: email
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: TextMate version, bundle version & macOS version
+      description: Include your TextMate build, `eml-tmLanguage` version, and macOS version.
+      placeholder: e.g. TextMate 2.0.23, eml-tmLanguage v0.2.1, macOS 15
+    validations:
+      required: true
+
+  - type: input
+    id: theme
+    attributes:
+      label: Theme
+      description: Optional — helpful for highlighting or contrast issues.
+      placeholder: e.g. Tomorrow Night, Dawn, Mac Classic
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Screenshots, scope output (`Ctrl+Shift+P` in TextMate), or extra notes.
+    validations:
+      required: false

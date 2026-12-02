@@ -1,31 +1,56 @@
-![social](https://raw.githubusercontent.com/mariozaizar/eml-tmLanguage/master/demo/social.png)
-
-[![GitHub issues](https://img.shields.io/github/issues/mariozaizar/eml-tmLanguage.svg)](https://github.com/mariozaizar/eml-tmLanguage/issues)
-[![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://raw.githubusercontent.com/mariozaizar/eml-tmLanguage/master/LICENSE.md)
-
 # Email.tmBundle
 
-Email syntax highlighting for [~*Sublime Text*~](https://github.com/mariozaizar/eml-tmLanguage#sublime-text-users) **Text Mate** editor made by [@mariozaizar](https://about.me/mariozaizar). Also known as `eml.tmLanguage`.
+**Email syntax highlighting for TextMate 2.**
 
-## Demo
+![Email.tmBundle preview](.github/social.png)
 
-:mouse: Using [Text Mate](https://macromates.com/) *(mate 2.13.1 (Dec 28 2019))*
-![textmate](https://raw.githubusercontent.com/mariozaizar/eml-tmLanguage/master/demo/textmate.png)
+Syntax highlighting grammar (`eml-tmLanguage`) for raw `.eml`, `.msg`, `.mbx`, and `.mboxz` email files in [TextMate](https://macromates.com/).
+
+---
+
+## Screenshots
+
+![Email.tmBundle demo in TextMate](.github/demo.png)
+
+---
+
+## Highlights
+
+- **RFC & Extension Headers** — Highlights standard RFC email headers, `X-*` extension headers, and authentication headers (`*-Signature`, `Authentication-Results`, `DomainKey-Signature`, `Received-SPF`).
+- **Addresses & MIME Delimiters** — Highlights email addresses (`user@domain`, `<user@domain>`) and MIME `boundary=` declarations.
+- **Encoded Content** — Recognizes Quoted-Printable hex escapes (`=XX`), Base64 encoded-words, and Base64 payload lines.
+- **Theme-Native** — Uses standard TextMate scopes so email files adapt naturally across light and dark themes.
+
+See **[FEATURES.md](FEATURES.md)** for full details on current support, and **[TODO.md](TODO.md)** for planned modernization and feature parity work.
+
+---
+
+## Installation
+
+1. Download or clone this repository.
+2. Double-click `email.tmBundle` (or right-click and choose **Open With → TextMate**).
+3. Click **Yes** when prompted to install the **Email (TextMate)** bundle.
+4. Open any `.eml`, `.msg`, `.mbx`, or `.mboxz` file and confirm **Email (TextMate)** is active in the language menu.
+
+For manual installation via `git clone` into TextMate's `Bundles` directory, see **[INSTALL.md](INSTALL.md)**.
+
+---
+
+## FAQ
+
+### Looking for Sublime Text support?
+
+Sublime Text support moved to the dedicated **[email.sublime-syntax](https://github.com/mariozaizar/email.sublime-syntax)** repository (available via Package Control as **EML (E-Mail)**). This repository focuses exclusively on TextMate (`email.tmBundle` / `.tmLanguage`).
+
+### Why does this bundle include both `.YAML-tmLanguage` and `.tmLanguage`?
+
+`email.YAML-tmLanguage` is the human-readable YAML source format, while `email.tmLanguage` is the XML property list consumed directly by TextMate. See **[CONTRIBUTING.md](CONTRIBUTING.md)** for details.
+
+---
 
 ## Links
 
-* Email on Sublime Text: [email.sublime-syntax](https://github.com/mariozaizar/email.sublime-syntax)
-* Email on Atom: [language-eml](https://github.com/mariozaizar/language-eml)
-* Email on Text Mate: [eml-tmLanguage](https://github.com/mariozaizar/eml-tmLanguage)
-
-## Sublime Text users
-
-For a while, this email grammar was available for Sublime Text users under [EML (E-Mail)](https://packagecontrol.io/packages/EML%20(E-Mail)) package, but it was hard to maintain. As for now, the project has been split into two repositories:
-
-* [eml-tmLanguage](https://github.com/mariozaizar/eml-tmLanguage) (this repository) uses the old **Text Mate** syntax.
-* [email.sublime-syntax](https://github.com/mariozaizar/email.sublime-syntax) (new repository) uses the new **Sublime Text** syntax.
-
-:warning:  While this code still works on **Sublime Text**, the support of it from this repository is no longer maintained.
-I strongly recommend switching to the new repository (or package) to get the latest updates.
-
-I'm trying my best to keep (and probably rename) the [EML (E-Mail)](https://packagecontrol.io/packages/EML%20(E-Mail)) package so everyone can keep getting updates from the new repository. Thanks again for your downloads and support!
+- **Documentation**: [FEATURES.md](FEATURES.md) · [INSTALL.md](INSTALL.md) · [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [TODO.md](TODO.md)
+- **Community & Policies**: [ACCESSIBILITY.md](ACCESSIBILITY.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [LICENSE.md](LICENSE.md)
+- **Sibling Packages**: [email.sublime-syntax](https://github.com/mariozaizar/email.sublime-syntax) *(Sublime Text 4 & `bat`)* · [language-eml](https://github.com/mariozaizar/language-eml) *(Pulsar)*
+- **Created by**: [@mariozaizar](https://about.me/mariozaizar)

@@ -1,0 +1,46 @@
+# Auto-detect text files and normalize line endings to LF on checkout
+* text=auto eol=lf
+
+# Explicitly ensure grammar definitions, bundle metadata, and docs use LF line endings
+*.YAML-tmLanguage text eol=lf
+*.tmLanguage text eol=lf
+*.tmPreferences text eol=lf
+*.plist text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.txt text eol=lf
+*.editorconfig text eol=lf
+*.gitattributes text eol=lf
+
+# Email message fixtures
+*.eml text eol=lf
+*.msg text eol=lf
+*.mbx text eol=lf
+*.mboxz text eol=lf
+
+# Binary image assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+
+# Exclude development, test, CI, and repository-only files from release archives
+/.editorconfig export-ignore
+/.gitattributes export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/ACCESSIBILITY.md export-ignore
+/AGENTS.md export-ignore
+/CHANGELOG.md export-ignore
+/CODE_OF_CONDUCT.md export-ignore
+/CONTRIBUTING.md export-ignore
+/FEATURES.md export-ignore
+/INSTALL.md export-ignore
+/RELEASE.md export-ignore
+/SECURITY.md export-ignore
+/TODO.md export-ignore
+/tests export-ignore

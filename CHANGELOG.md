@@ -1,0 +1,64 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.2.1] - 2026-12-02
+
+### Added
+- **Repository Configuration & Hygiene**: Added `.editorconfig`, `.gitattributes`, and `.gitignore` enforcing UTF-8, Unix `LF` line endings, formatting rules for YAML/plist/Markdown/`.eml` files, and archive hygiene.
+- **GitHub Workflows & Automation**:
+  - Added `.github/workflows/release.yml` for automated Semantic Versioning tagging and GitHub Release publishing driven by `CHANGELOG.md`.
+  - Added `.github/workflows/codeql-analysis.yml` for CodeQL scanning of GitHub Actions workflows.
+  - Added `.github/workflows/validate.yml` to validate XML plist (`info.plist`, `*.tmLanguage`, `*.tmPreferences`) and YAML grammar syntax in CI.
+  - Added `.github/dependabot.yml` for monthly grouped GitHub Actions updates.
+- **Documentation & Community Governance**:
+  - Added `FEATURES.md` documenting current TextMate syntax highlighting capabilities and `TODO.md` tracking planned feature parity with `email.sublime-syntax`.
+  - Added `CHANGELOG.md`, `RELEASE.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant v2.1), `ACCESSIBILITY.md`, `AGENTS.md`, and `.github/copilot-instructions.md`.
+- **Structured GitHub Issue Forms**: Replaced legacy Markdown issue templates with TextMate-tailored YAML Issue Forms (`bug_report.yml`, `feature_request.yml`) and `config.yml` with Private Vulnerability Reporting links.
+
+### Changed
+- **Documentation Refresh**: Modernized `README.md`, `INSTALL.md`, `CONTRIBUTING.md`, `LICENSE.md`, `.github/CODEOWNERS`, `.github/FUNDING.yml`, and `.github/PULL_REQUEST_TEMPLATE.md` to align with `email.sublime-syntax`, standardize TextMate naming, update sibling links (`email.sublime-syntax`, `language-eml` for Pulsar), and use relative `.github/` image paths.
+- **Asset & Fixture Reorganization**: Relocated `demo/social.png` → `.github/social.png`, `demo/textmate.png` → `.github/demo.png`, and `demo/email.eml` → `tests/fixtures/email.eml` (sanitized to remove personal name metadata).
+
+### Removed
+- **Unused Directories & Legacy Files**: Pruned empty placeholder directories inside `email.tmBundle/` (`Commands`, `Macros`, `Preferences`, `Snippets`, `Support`, `Templates`), retired the legacy `demo/` folder, and removed the misplaced `.github/ISSUE_TEMPLATE/pull-request.md`.
+
+## [0.2.0] - 2020-09-29
+
+### Changed
+- **Transition to TextMate-Only Bundle**: Split Sublime Text support into the dedicated [email.sublime-syntax](https://github.com/mariozaizar/email.sublime-syntax) repository and restructured this repository around `email.tmBundle` (`email.tmBundle/info.plist`, `email.tmBundle/Syntaxes/`).
+- **Documentation & Templates**: Added `INSTALL.md`, refreshed `README.md` and `CONTRIBUTING.md` for TextMate, and added initial GitHub issue/PR templates, `CODEOWNERS`, and `FUNDING.yml`.
+
+## [0.1.3] - 2016-09-12
+
+### Changed
+- **Tag-Based Releases**: Moved away from the legacy `Stable` branch to Git tags for package delivery.
+- **Header Matching & Cleanup**: Expanded `X-*` header matching rules and removed legacy Package Control cleanup files.
+
+## [0.1.2] - 2016-08-18
+
+### Removed
+- **Repository Media Cleanup**: Removed large legacy demo GIF/MOV and screenshot files from `.github/`.
+
+## [0.1.1] - 2016-08-01
+
+### Changed
+- **Documentation**: Updated `README.md`.
+
+## [0.1.0] - 2016-07-28
+
+### Added
+- **Initial Release**: Added TextMate `.tmLanguage` / `.YAML-tmLanguage` email syntax highlighting grammar (`eml-tmLanguage`) and initial documentation.
+
+[Unreleased]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/mariozaizar/eml-tmLanguage/compare/e0909fc...v0.2.1
+[0.2.0]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.1.3...e0909fc
+[0.1.3]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.1.2...v0.1.3
+[0.1.2]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/mariozaizar/eml-tmLanguage/releases/tag/v0.1.0
