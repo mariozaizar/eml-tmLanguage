@@ -1,0 +1,849 @@
+try:
+    import sublime
+    import sublime_plugin
+except ImportError:
+    sublime = None
+
+    class _DummyPlugin:
+        class ViewEventListener:
+            def __init__(self, view=None):
+                self.view = view
+
+        TextCommand = object
+
+    sublime_plugin = _DummyPlugin()
+
+import html
+import mimetypes
+import os
+import quopri
+import re
+from base64 import b64decode
+from datetime import datetime, timezone
+from email.header import decode_header
+from email.utils import parsedate_to_datetime
+
+
+def _to_local_datetime(dt):
+    """Convert an aware datetime to local timezone (Python 3.3+ compatible)."""
+    try:
+        return dt.astimezone()
+    except TypeError:
+        ts = dt.timestamp()
+        offset = datetime.fromtimestamp(ts) - datetime.utcfromtimestamp(ts)
+        return dt.astimezone(timezone(offset))
+
+
+def decode_encoded_words(text: str) -> str:
+    """Decode RFC 2047 encoded words within a string to Unicode.
+
+    Uses Python's standard email.header decoding with fallback error
+    handling for unknown or malformed charsets.
+    """
+    if not text or '=?' not in text:
+        return text
+
+    try:
+        decoded_pairs = decode_header(text)
+        parts = []
+        for content, charset in decoded_pairs:
+            if isinstance(content, bytes):
+                encoding = charset or 'utf-8'
+                try:
+                    parts.append(content.decode(encoding, errors='replace'))
+                except (LookupError, UnicodeDecodeError):
+                    parts.append(content.decode('latin1', errors='replace'))
+            else:
+                parts.append(str(content))
+        return ''.join(parts)
+    except Exception:
+        return text
+
+
+def _is_email_view(view) -> bool:
+    """Return True if the view is using the Email syntax (text.eml)."""
+    if not view or not hasattr(view, 'match_selector'):
+        return False
+    sels = view.sel() if hasattr(view, 'sel') else []
+    pt = sels[0].b if sels else 0
+    return bool(view.match_selector(pt, 'text.eml'))
+
+
+def _has_quoted_printable_context(view, sel) -> bool:
+    """Fast O(1) check whether cursor/selection is in a Quoted-Printable context."""
+    rgn = sel if not sel.empty() else view.line(sel)
+    text = view.substr(rgn)
+    if re.search(r'=(?:[0-9A-Fa-f]{2}|[ \t]*(?:\r?\n|$))', text):
+        return True
+    # Bounded backward peek (up to 16 KB) for enclosing Content-Transfer-Encoding header
+    start = max(0, sel.b - 16384)
+    window_text = view.substr(_make_region(start, sel.b))
+    last_cte = None
+    for m in re.finditer(
+        r'^Content-Transfer-Encoding:[ \t]*([^\s;]+)',
+        window_text,
+        re.MULTILINE | re.IGNORECASE
+    ):
+        last_cte = m.group(1).lower()
+    return last_cte == 'quoted-printable'
+
+
+class EmailDecodeEncodedWordsCommand(sublime_plugin.TextCommand):
+
+    def run(self, edit):
+        for sel in self.view.sel():
+            rgn = sel if not sel.empty() else self.view.line(sel)
+            text = self.view.substr(rgn)
+            decoded = decode_encoded_words(text)
+            if decoded != text:
+                self.view.replace(edit, rgn, decoded)
+
+    def is_visible(self):
+        return _is_email_view(self.view)
+
+    def is_enabled(self):
+        if not _is_email_view(self.view):
+            return False
+        for sel in self.view.sel():
+            rgn = sel if not sel.empty() else self.view.line(sel)
+            if '=?' in self.view.substr(rgn):
+                return True
+        return False
+
+
+def decode_base64_to_bytes(text: str) -> bytes:
+    """Decode a Base64 encoded string or multi-line block to raw bytes.
+
+    Returns the decoded bytes, or empty bytes if decoding fails.
+    """
+    if not text:
+        return b''
+
+    stripped = text.strip()
+    if not stripped:
+        return b''
+
+    # Remove internal whitespace (spaces, tabs, newlines)
+    clean_b64 = re.sub(r'\s+', '', stripped)
+
+    # Must be at least 4 characters and contain valid Base64 characters
+    if len(clean_b64) < 4 or not re.match(r'\A[A-Za-z0-9+/]+={0,2}\Z', clean_b64):
+        return b''
+
+    # Pad with '=' if necessary
+    padding = (4 - len(clean_b64) % 4) % 4
+    clean_b64 += '=' * padding
+
+    try:
+        return b64decode(clean_b64.encode('ascii'))
+    except Exception:
+        return b''
+
+
+def decode_base64(text: str) -> str:
+    """Decode a Base64 encoded string or multi-line block to Unicode text.
+
+    Returns the decoded string if valid Base64 text, or original text if
+    decoding fails.
+    """
+    raw_bytes = decode_base64_to_bytes(text)
+    if not raw_bytes:
+        return text
+
+    # Avoid corrupting binary payloads (e.g. image attachments with NUL bytes)
+    if b'\x00' in raw_bytes:
+        return text
+
+    try:
+        return raw_bytes.decode('utf-8')
+    except UnicodeDecodeError:
+        try:
+            return raw_bytes.decode('latin1')
+        except UnicodeDecodeError:
+            return raw_bytes.decode('utf-8', errors='replace')
+
+
+def extract_charset(headers_text: str) -> str:
+    """Extract the MIME charset parameter from headers, defaulting to utf-8."""
+    if headers_text:
+        match = re.search(
+            r'charset=(?:"([^"]+)"|([^\s;]+))',
+            headers_text,
+            re.IGNORECASE
+        )
+        if match:
+            charset = (match.group(1) or match.group(2) or '').strip(' "\'')
+            if charset:
+                return charset
+    return 'utf-8'
+
+
+def decode_quoted_printable(text: str, charset: str = 'utf-8') -> str:
+    """Decode a Quoted-Printable string or multi-line block to Unicode text.
+
+    Unwraps RFC 2045 soft line breaks (=\\n) and decodes =XX hex byte escapes
+    using the declared charset with safe fallbacks. Returns original text if no
+    Quoted-Printable sequences are present or if binary NUL bytes are detected.
+    """
+    if not text or '=' not in text:
+        return text
+
+    if not re.search(r'=(?:[0-9A-Fa-f]{2}|[ \t]*(?:\r?\n|$))', text):
+        return text
+
+    try:
+        raw_bytes = quopri.decodestring(text.encode('utf-8', errors='replace'))
+    except Exception:
+        return text
+
+    # Avoid corrupting binary payloads with NUL bytes
+    if b'\x00' in raw_bytes:
+        return text
+
+    encoding = charset or 'utf-8'
+    for enc in (encoding, 'utf-8', 'latin1'):
+        try:
+            return raw_bytes.decode(enc)
+        except (LookupError, UnicodeDecodeError):
+            continue
+    return raw_bytes.decode('utf-8', errors='replace')
+
+
+def extract_quoted_printable_region(view, sel):
+    """Return (region, charset) for the selection or enclosing Quoted-Printable body."""
+    pt = sel.b
+    headers = get_mime_part_headers(view, pt)
+    charset = extract_charset(headers)
+
+    if not sel.empty():
+        return sel, charset
+
+    is_qp_part = bool(re.search(
+        r'^Content-Transfer-Encoding:[ \t]*quoted-printable\b',
+        headers,
+        re.MULTILINE | re.IGNORECASE
+    ))
+
+    if is_qp_part:
+        boundaries = get_message_boundaries(view)
+        cursor_line = view.line(pt)
+
+        # Locate enclosing part start (boundary line or start of document)
+        part_start = cursor_line
+        while part_start.a > 0:
+            prev_line = view.line(part_start.a - 1)
+            if is_boundary_line(view.substr(prev_line), boundaries):
+                part_start = prev_line
+                break
+            part_start = prev_line
+
+        # Find the blank line separating MIME headers from body
+        max_pt = view.size()
+        scan_line = part_start
+        body_start_line = None
+        while scan_line.b < max_pt:
+            next_line = view.line(scan_line.b + 1)
+            next_txt = view.substr(next_line)
+            if not next_txt.strip():
+                if next_line.b < max_pt:
+                    body_start_line = view.line(next_line.b + 1)
+                break
+            if is_boundary_line(next_txt, boundaries):
+                break
+            scan_line = next_line
+
+        if body_start_line is not None:
+            body_end_line = body_start_line
+            if is_boundary_line(view.substr(body_start_line), boundaries):
+                return cursor_line, charset
+            while body_end_line.b < max_pt:
+                next_line = view.line(body_end_line.b + 1)
+                if is_boundary_line(view.substr(next_line), boundaries):
+                    break
+                body_end_line = next_line
+            return _make_region(body_start_line.a, body_end_line.b), charset
+
+    # Fallback for snippets without explicit QP headers: expand across soft-wrapped lines
+    line = view.line(pt)
+    start_line = line
+    while start_line.a > 0:
+        prev_line = view.line(start_line.a - 1)
+        prev_txt = view.substr(prev_line)
+        if prev_txt.rstrip(' \t').endswith('='):
+            start_line = prev_line
+        else:
+            break
+
+    end_line = line
+    max_pt = view.size()
+    while end_line.b < max_pt and view.substr(end_line).rstrip(' \t').endswith('='):
+        end_line = view.line(end_line.b + 1)
+
+    return _make_region(start_line.a, end_line.b), charset
+
+
+def detect_image_mime(raw_bytes: bytes, headers_text: str = '') -> str:
+    """Detect image MIME type from binary magic bytes or Content-Type headers."""
+    if raw_bytes.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'image/png'
+    if raw_bytes.startswith(b'\xff\xd8\xff'):
+        return 'image/jpeg'
+    if raw_bytes.startswith(b'GIF87a') or raw_bytes.startswith(b'GIF89a'):
+        return 'image/gif'
+    if raw_bytes.startswith(b'RIFF') and len(raw_bytes) >= 12 and raw_bytes[8:12] == b'WEBP':
+        return 'image/webp'
+    if raw_bytes.startswith(b'BM'):
+        return 'image/bmp'
+    if raw_bytes.startswith(b'\x00\x00\x01\x00') or raw_bytes.startswith(b'\x00\x00\x02\x00'):
+        return 'image/x-icon'
+
+    if headers_text:
+        ct_match = re.search(
+            r'^Content-Type:[ \t]*(image/[a-zA-Z0-9_+.-]+)',
+            headers_text,
+            re.MULTILINE | re.IGNORECASE
+        )
+        if ct_match:
+            return ct_match.group(1).lower()
+
+    return 'image/jpeg'
+
+
+MIME_EXTENSION_FALLBACKS = {
+    'message/rfc822': '.eml',
+    'text/calendar': '.ics',
+    'text/x-diff': '.diff',
+    'text/x-patch': '.patch',
+    'text/plain': '.txt',
+    'text/html': '.html',
+}
+
+
+def extract_attachment_filename(headers_text: str) -> str:
+    """Extract attachment filename and extension from Content-Disposition and Content-Type."""
+    if not headers_text:
+        return 'attachment.bin'
+
+    # 1. Guess default extension from Content-Type header
+    guessed_ext = '.bin'
+    ct_match = re.search(
+        r'^Content-Type:[ \t]*([a-zA-Z0-9_+.-]+/[a-zA-Z0-9_+.-]+)',
+        headers_text,
+        re.MULTILINE | re.IGNORECASE
+    )
+    if ct_match:
+        mime_type = ct_match.group(1).lower()
+        ext = mimetypes.guess_extension(mime_type) or MIME_EXTENSION_FALLBACKS.get(mime_type)
+        if ext:
+            guessed_ext = ext
+
+    # 2. Extract name/filename parameter from Content-Disposition or Content-Type
+    fn_matches = re.findall(
+        r'(?:filename|name)\*?=(?:[A-Za-z0-9_-]+\'\'\"?([^\";]+)\"?|\"([^\"]+)\"|([^\s;]+))',
+        headers_text,
+        re.IGNORECASE
+    )
+    if fn_matches:
+        for m in reversed(fn_matches):
+            raw = m[0] or m[1] or m[2]
+            raw = raw.strip(' \t\r\n\"')
+            if raw:
+                filename = decode_encoded_words(raw)
+                base, ext = os.path.splitext(filename)
+                if not ext and guessed_ext != '.bin':
+                    filename = base + guessed_ext
+                return filename
+
+    return 'attachment{}'.format(guessed_ext)
+
+
+def get_mime_part_headers(view, pt) -> str:
+    """Return the MIME header block text for the part enclosing the given point."""
+    boundaries = get_message_boundaries(view)
+    cursor_line = view.line(pt)
+    start_line = cursor_line
+    while start_line.a > 0:
+        prev_line = view.line(start_line.a - 1)
+        prev_txt = view.substr(prev_line)
+        if is_boundary_line(prev_txt, boundaries):
+            start_line = prev_line
+            break
+        start_line = prev_line
+
+    end_line = start_line
+    max_pt = view.size()
+    while end_line.b < max_pt:
+        next_line = view.line(end_line.b + 1)
+        next_txt = view.substr(next_line)
+        if not next_txt.strip():
+            return view.substr(_make_region(start_line.a, next_line.b))
+        if is_boundary_line(next_txt, boundaries):
+            break
+        end_line = next_line
+
+    return view.substr(_make_region(start_line.a, end_line.b))
+
+
+def is_attachment_mime_part(headers_text: str) -> bool:
+    """Return True if the headers specify an attachment disposition."""
+    return bool(re.search(
+        r'^Content-Disposition:[ \t]*attachment\b',
+        headers_text,
+        re.MULTILINE | re.IGNORECASE
+    ))
+
+
+def _make_region(a, b):
+    if sublime and hasattr(sublime, 'Region'):
+        return sublime.Region(a, b)
+
+    class _Region:
+        def __init__(self, a, b):
+            self.a = a
+            self.b = b
+
+        def empty(self):
+            return self.a == self.b
+
+    return _Region(a, b)
+
+
+def extract_base64_region(view, sel):
+    """Return the selected region or expand to enclosing contiguous Base64 lines."""
+    if not sel.empty():
+        return sel
+
+    pt = sel.b
+    line = view.line(pt)
+
+    def is_b64_line(rgn):
+        txt = view.substr(rgn).strip()
+        return bool(txt and re.match(r'\A[A-Za-z0-9+/]+={0,2}\Z', txt))
+
+    if (view.match_selector(pt, 'meta.block.base64') or is_b64_line(line)):
+        start_line = line
+        while start_line.a > 0:
+            prev_line = view.line(start_line.a - 1)
+            if (view.match_selector(prev_line.a, 'meta.block.base64') or
+                    is_b64_line(prev_line)):
+                start_line = prev_line
+            else:
+                break
+
+        end_line = line
+        max_pt = view.size()
+        while end_line.b < max_pt:
+            next_line = view.line(end_line.b + 1)
+            if (view.match_selector(next_line.a, 'meta.block.base64') or
+                    is_b64_line(next_line)):
+                end_line = next_line
+            else:
+                break
+
+        return _make_region(start_line.a, end_line.b)
+
+    return line
+
+
+def get_message_boundaries(view) -> list:
+    """Find all multipart boundary strings declared in the document."""
+    full_text = view.substr(_make_region(0, view.size()))
+    boundaries = []
+    for m in re.finditer(r'boundary=(?:"([^"]+)"|([^\s;]+))', full_text, re.IGNORECASE):
+        b = m.group(1) or m.group(2)
+        if b:
+            b_clean = b.strip('"\'')
+            if b_clean and b_clean not in boundaries:
+                boundaries.append(b_clean)
+    return boundaries
+
+
+def is_boundary_line(line_txt: str, boundaries: list) -> bool:
+    """Return True if line_txt matches an active multipart boundary delimiter."""
+    stripped = line_txt.strip()
+    if not stripped.startswith('--'):
+        return False
+    if boundaries:
+        for b in boundaries:
+            if stripped == '--{}'.format(b) or stripped == '--{}--'.format(b):
+                return True
+        return False
+    return bool(re.match(
+        r"^--(?=[A-Za-z0-9'()+_,./:=?-]{4,})['()+_,./:=?-]*[A-Za-z0-9][A-Za-z0-9'()+_,./:=?-]*(?:--)?[ \t]*$",
+        stripped
+    ))
+
+
+def find_attachment_and_filename(view, sel):
+    """Find attachment raw bytes and suggested filename for the selection or cursor point.
+
+    Supports:
+    1. Direct non-empty selection of Base64 or text payload.
+    2. Cursor placed directly on or inside a Base64 line/block.
+    3. Cursor placed on attachment headers, boundary, or body within a MIME part
+       (supporting Base64 binary/text, Quoted-Printable, and raw text attachments
+       such as message/rfc822, text/calendar, text/x-diff, etc.).
+    """
+    # 1. Direct non-empty selection
+    if not sel.empty():
+        sel_text = view.substr(sel)
+        raw_bytes = decode_base64_to_bytes(sel_text)
+        start_pt = max(0, sel.a - 2000)
+        text_before = view.substr(_make_region(start_pt, sel.a))
+        filename = extract_attachment_filename(text_before)
+        if raw_bytes:
+            return raw_bytes, filename
+        if sel_text.strip():
+            return sel_text.encode('utf-8'), filename
+
+    # 2. Check if cursor is on/within a Base64 region
+    pt = sel.b
+    rgn = extract_base64_region(view, sel)
+    text = view.substr(rgn)
+    raw_bytes = decode_base64_to_bytes(text)
+    if raw_bytes:
+        start_pt = max(0, rgn.a - 2000)
+        text_before = view.substr(_make_region(start_pt, rgn.a))
+        filename = extract_attachment_filename(text_before)
+        return raw_bytes, filename
+
+    # 3. Cursor on attachment headers, boundary, or body within a MIME part.
+    boundaries = get_message_boundaries(view)
+    cursor_line = view.line(pt)
+    cursor_txt = view.substr(cursor_line).strip()
+
+    start_line = cursor_line
+    if is_boundary_line(cursor_txt, boundaries) and not cursor_txt.endswith('--'):
+        start_line = cursor_line
+    else:
+        while start_line.a > 0:
+            prev_line = view.line(start_line.a - 1)
+            prev_txt = view.substr(prev_line)
+            if is_boundary_line(prev_txt, boundaries):
+                start_line = prev_line
+                break
+            start_line = prev_line
+
+    end_line = cursor_line
+    if is_boundary_line(cursor_txt, boundaries) and cursor_txt.endswith('--'):
+        end_line = cursor_line
+    else:
+        max_pt = view.size()
+        while end_line.b < max_pt:
+            next_line = view.line(end_line.b + 1)
+            next_txt = view.substr(next_line)
+            if is_boundary_line(next_txt, boundaries):
+                end_line = next_line
+                break
+            end_line = next_line
+
+    part_text = view.substr(_make_region(start_line.a, end_line.b))
+    if part_text:
+        parts = re.split(r'\r?\n[ \t]*\r?\n', part_text, maxsplit=1)
+        if len(parts) == 2:
+            header_part, body_part = parts[0], parts[1]
+
+            if re.search(r'^Content-Type:[ \t]*multipart/', header_part, re.I | re.M):
+                return None, None
+
+            filename = extract_attachment_filename(header_part)
+
+            body_lines = body_part.splitlines()
+            if body_lines and is_boundary_line(body_lines[-1], boundaries):
+                body_lines = body_lines[:-1]
+
+            # Try Base64 payload first
+            b64_lines = []
+            for line in body_lines:
+                stripped = line.strip()
+                if stripped and re.match(r'\A[A-Za-z0-9+/]+={0,2}\Z', stripped):
+                    b64_lines.append(stripped)
+                elif b64_lines:
+                    break
+
+            is_b64_cte = bool(re.search(
+                r'^Content-Transfer-Encoding:[ \t]*base64\b',
+                header_part,
+                re.I | re.M
+            ))
+            if is_b64_cte or (b64_lines and len(b64_lines) == len([l for l in body_lines if l.strip()])):
+                if b64_lines:
+                    raw_bytes = decode_base64_to_bytes('\n'.join(b64_lines))
+                    if raw_bytes:
+                        return raw_bytes, filename
+
+            # Try Quoted-Printable payload
+            is_qp_cte = bool(re.search(
+                r'^Content-Transfer-Encoding:[ \t]*quoted-printable\b',
+                header_part,
+                re.I | re.M
+            ))
+            clean_body_str = '\n'.join(body_lines)
+            if is_qp_cte:
+                raw_bytes = quopri.decodestring(clean_body_str.encode('utf-8', errors='replace'))
+                return raw_bytes, filename
+
+            # Plain text / unencoded payload (7bit, 8bit, binary, or unspecified)
+            if clean_body_str.strip():
+                return clean_body_str.encode('utf-8'), filename
+
+    return None, None
+
+
+# Backwards compatibility alias
+find_base64_and_filename = find_attachment_and_filename
+
+
+class EmailDecodeBase64Command(sublime_plugin.TextCommand):
+
+    def run(self, edit):
+        for sel in self.view.sel():
+            rgn = extract_base64_region(self.view, sel)
+            text = self.view.substr(rgn)
+            decoded = decode_base64(text)
+            if decoded != text:
+                self.view.replace(edit, rgn, decoded)
+
+    def is_visible(self):
+        return _is_email_view(self.view)
+
+    def is_enabled(self):
+        if not _is_email_view(self.view):
+            return False
+        for sel in self.view.sel():
+            if self.view.match_selector(sel.b, 'meta.block.base64'):
+                return True
+            rgn = sel if not sel.empty() else self.view.line(sel)
+            snippet = re.sub(r'\s+', '', self.view.substr(rgn).strip())
+            if len(snippet) >= 4 and re.match(r'\A[A-Za-z0-9+/]+={0,2}\Z', snippet):
+                return True
+        return False
+
+
+class EmailDecodeQuotedPrintableCommand(sublime_plugin.TextCommand):
+
+    def run(self, edit):
+        for sel in self.view.sel():
+            rgn, charset = extract_quoted_printable_region(self.view, sel)
+            text = self.view.substr(rgn)
+            decoded = decode_quoted_printable(text, charset=charset)
+            if decoded != text:
+                self.view.replace(edit, rgn, decoded)
+
+    def is_visible(self):
+        return _is_email_view(self.view)
+
+    def is_enabled(self):
+        if not _is_email_view(self.view):
+            return False
+        return any(
+            _has_quoted_printable_context(self.view, sel)
+            for sel in self.view.sel()
+        )
+
+
+class EmailExportAttachmentCommand(sublime_plugin.TextCommand):
+
+    def run(self, edit):
+        for sel in self.view.sel():
+            raw_bytes, suggested_filename = find_attachment_and_filename(
+                self.view, sel
+            )
+            if not raw_bytes:
+                if sublime:
+                    sublime.error_message(
+                        "No valid attachment payload found at cursor or selection."
+                    )
+                return
+
+            file_path = (
+                self.view.file_name()
+                if hasattr(self.view, 'file_name') else None
+            )
+            if file_path:
+                default_dir = os.path.dirname(file_path)
+            else:
+                default_dir = os.path.expanduser('~/Downloads')
+                if not os.path.isdir(default_dir):
+                    default_dir = os.path.expanduser('~')
+
+            default_dest = os.path.join(
+                default_dir, suggested_filename or 'attachment.bin'
+            )
+            window = (
+                self.view.window()
+                if hasattr(self.view, 'window') else None
+            )
+            if not window and sublime and hasattr(sublime, 'active_window'):
+                window = sublime.active_window()
+
+            if not window:
+                return
+
+            def on_done(dest_path):
+                dest_path = os.path.expanduser(dest_path.strip())
+                if not dest_path:
+                    return
+                try:
+                    parent_dir = os.path.dirname(dest_path)
+                    if parent_dir:
+                        os.makedirs(parent_dir, exist_ok=True)
+                    with open(dest_path, 'wb') as f:
+                        f.write(raw_bytes)
+                    if sublime:
+                        sublime.status_message(
+                            "Saved attachment to {}".format(dest_path)
+                        )
+                except Exception as e:
+                    if sublime:
+                        sublime.error_message(
+                            "Failed to export attachment: {}".format(e)
+                        )
+
+            window.show_input_panel(
+                "Export attachment to:", default_dest, on_done, None, None
+            )
+            break
+
+    def is_visible(self):
+        return _is_email_view(self.view)
+
+    def is_enabled(self):
+        if not _is_email_view(self.view):
+            return False
+        for sel in self.view.sel():
+            if not sel.empty():
+                return True
+            if self.view.match_selector(
+                sel.b,
+                'meta.block.base64, meta.region.body.email, meta.symbol.attachment.eml, text.html, text.xml, source.diff'
+            ):
+                return True
+            if self.view.match_selector(sel.b, 'meta.block.header.eml, meta.boundary.eml'):
+                start = max(0, sel.b - 1024)
+                end = min(self.view.size(), sel.b + 1024)
+                nearby = self.view.substr(_make_region(start, end))
+                if re.search(
+                    r'^Content-Disposition:[ \t]*attachment\b',
+                    nearby,
+                    re.MULTILINE | re.IGNORECASE
+                ):
+                    return True
+        return False
+
+
+class EmailExportBase64Command(EmailExportAttachmentCommand):
+    """Backwards-compatible alias for EmailExportAttachmentCommand."""
+    pass
+
+
+class EmailViewListener(sublime_plugin.ViewEventListener):
+
+    SYNTAXES = ('email.tmlanguage', 'email.sublime-syntax')
+
+    @classmethod
+    def is_applicable(cls, settings):
+        try:
+            return bool(
+                settings and
+                settings.get('syntax', '').lower().endswith(cls.SYNTAXES)
+            )
+        except Exception:
+            return False
+
+    def _pt2rgn_by_scope(self, point, scope):
+        """Return the region covering the scope at point without scanning the whole buffer."""
+        if hasattr(self.view, 'extract_scope'):
+            rgn = self.view.extract_scope(point)
+            if self.view.match_selector(rgn.a, scope):
+                return rgn
+
+        # Fallback if extract_scope is unavailable or selector doesn't match
+        try:
+            return next(
+                r for r in self.view.find_by_selector(scope)
+                if r.contains(point)
+            )
+        except StopIteration:
+            return self.view.line(point)
+
+    def hover_base64(self, point):
+        is_image = self.view.match_selector(point, 'meta.block.base64.image')
+
+        expression_region = self._pt2rgn_by_scope(point, 'meta.block.base64')
+        base64_text = self.view.substr(expression_region)
+
+        if is_image:
+            raw_bytes = decode_base64_to_bytes(base64_text)
+            headers = get_mime_part_headers(self.view, point)
+            mime_type = detect_image_mime(raw_bytes, headers)
+            clean_b64 = re.sub(r'\s+', '', base64_text)
+            hover_text = '<img src="data:{};base64, {}" />'.format(mime_type, clean_b64)
+        else:
+            try:
+                hover_text = b64decode(str.encode(base64_text)).decode()
+                hover_lines = html.escape(hover_text).split('\n')[:50]
+                hover_text = '\n'.join(self.format_hover_line(line)
+                                       for line in hover_lines)
+            except Exception:
+                hover_text = 'Could not decode Base 64 to text'
+        return '''
+            <div id="render-base64">
+                {}
+            </div>
+        '''.format(hover_text)
+
+    def hover_datetime(self, point):
+        expression_region = self._pt2rgn_by_scope(
+            point, 'constant.numeric.date-time')
+        date_str = re.sub(r'\s=?\s*', ' ', self.view.substr(expression_region))
+        try:
+            date = parsedate_to_datetime(date_str)
+        except Exception:
+            return 'Could not parse date'
+        return '''
+            <b style="color: var(--bluish);">Local Time</b>
+            <div>{local:%c}</div>
+            <div>{local}</div>
+            <b style="color: var(--bluish);">UTC Time</b>
+            <div>{utc:%c}</div>
+            <div>{utc}</div>
+        '''.format(
+            local=_to_local_datetime(date),
+            utc=date.astimezone(timezone.utc),
+        )
+
+    def format_hover_line(self, text):
+        text = text.replace('  ', ' &nbsp;').replace('\t', '&nbsp;' * 4)
+        return '<div>{}&nbsp;</div>'.format(text)
+
+    def on_hover(self, point, hover_zone):
+
+        hover_scopes = {
+            'meta.block.base64': self.hover_base64,
+            'constant.numeric.date-time': self.hover_datetime,
+        }
+
+        if ((hover_zone != sublime.HOVER_TEXT or not self.view.match_selector(
+                point, ','.join(k for k in hover_scopes)))):
+            return
+
+        # Run the function for the first matching scope
+        for scope, method in hover_scopes.items():
+            if self.view.match_selector(point, scope):
+                hover_text = method(point)
+                break
+
+        html_text = '''
+            <body>
+                {}
+            </body>
+        '''.format(hover_text)
+
+        self.view.show_popup(
+            html_text,
+            flags=sublime.HIDE_ON_MOUSE_MOVE_AWAY,
+            location=point,
+            max_width=800,
+            max_height=600,
+        )

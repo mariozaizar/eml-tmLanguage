@@ -22,8 +22,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Validate XML plist files
+      - name: Validate XML plist files & YAML sync
         run: |
+          python3 -c "import yaml" 2>/dev/null || python3 -m pip install --quiet pyyaml
+          python3 scripts/build_grammar.py --check
           python3 - << 'EOF'
           import pathlib, plistlib
 
@@ -40,15 +42,14 @@ jobs:
               print(f"OK: {path}")
           EOF
 
-      - name: Validate YAML grammar source
+      - name: Validate Python plugin & unit tests
         run: |
-          python3 -c "import yaml" 2>/dev/null || python3 -m pip install --quiet pyyaml
-          python3 - << 'EOF'
-          import pathlib, yaml
+          python3 -m py_compile email_plugin.py scripts/build_grammar.py
+          python3 -m unittest discover -s tests -p "test_*.py" -v
 
-          yaml_path = pathlib.Path("email.tmBundle/Syntaxes/email.YAML-tmLanguage")
-          with yaml_path.open("r", encoding="utf-8") as f:
-              data = yaml.safe_load(f)
-          assert isinstance(data, dict), f"{yaml_path} did not parse to a dict"
-          print(f"OK: {yaml_path}")
-          EOF
+      - name: Run Sublime Text 3 syntax tests
+        uses: SublimeText/syntax-test-action@v2
+        with:
+          build: 3211
+          default_packages: st3
+          package_name: Email

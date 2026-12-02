@@ -1,0 +1,188 @@
+# SYNTAX TEST "Packages/Email/email.tmBundle/Syntaxes/email.tmLanguage"
+From: Mario Zaizar <mariozaizar@example.com>
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^ meta.mapping.key.header.eml keyword.other.eml
+#   ^ punctuation.separator.mapping.key-value.eml
+#                  ^ punctuation.definition.string.begin.eml
+#                   ^^^^^^^^^^^^^^^^^^^^^^ markup.underline.link.email.eml
+#                                          ^ punctuation.definition.string.end.eml
+To: "John Doe" <john.doe@example.com>
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^ meta.mapping.key.header.eml keyword.other.eml
+# ^ punctuation.separator.mapping.key-value.eml
+#   ^^^^^^^^^^ string.quoted.double.eml
+#              ^ punctuation.definition.string.begin.eml
+#               ^^^^^^^^^^^^^^^^^^^^ markup.underline.link.email.eml
+#                                   ^ punctuation.definition.string.end.eml
+Cc: Alice <alice@example.com>
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^ meta.mapping.key.header.eml keyword.other.eml
+# ^ punctuation.separator.mapping.key-value.eml
+Bcc: Bob <bob@example.com>
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^ meta.mapping.key.header.eml keyword.other.eml
+#  ^ punctuation.separator.mapping.key-value.eml
+Subject: Testing MIME 1.0
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#      ^ punctuation.separator.mapping.key-value.eml
+#        ^^^^^^^^^^^^^^^^ meta.mapping.value.header.eml markup.heading.eml
+Subject: Hello =?utf-8?q?world?=
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#      ^ punctuation.separator.mapping.key-value.eml
+#        ^^^^^ meta.mapping.value.header.eml markup.heading.eml
+#              ^^ punctuation.definition.string.begin.eml
+#                ^^^^^ entity.name.enum.eml
+#                      ^ constant.language.eml
+#                             ^^ punctuation.definition.string.end.eml
+Subject: =?utf-8?b?dGVzdA==?=
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#      ^ punctuation.separator.mapping.key-value.eml
+#        ^^ punctuation.definition.string.begin.eml
+#          ^^^^^ entity.name.enum.eml
+#                ^ constant.language.eml
+#                  ^^^^^^^^ meta.block.base64.eml string.unquoted.eml
+#                          ^^ punctuation.definition.string.end.eml
+Subject: =?UTF-8?Q?Hello?=
+# <- meta.mapping.key.header.eml keyword.other.eml
+#        ^^ punctuation.definition.string.begin.eml
+#          ^^^^^ entity.name.enum.eml
+#                ^ constant.language.eml
+#                       ^^ punctuation.definition.string.end.eml
+Subject: =?Shift_JIS?B?k/qWe4zq?=
+# <- meta.mapping.key.header.eml keyword.other.eml
+#        ^^ punctuation.definition.string.begin.eml
+#          ^^^^^^^^^ entity.name.enum.eml
+#                    ^ constant.language.eml
+#                      ^^^^^^^^ meta.block.base64.eml string.unquoted.eml
+#                              ^^ punctuation.definition.string.end.eml
+Subject: =?gb2312?B?suLK1LGouOY=?=
+# <- meta.mapping.key.header.eml keyword.other.eml
+#        ^^ punctuation.definition.string.begin.eml
+#          ^^^^^^ entity.name.enum.eml
+#                 ^ constant.language.eml
+#                   ^^^^^^^^^^^^ meta.block.base64.eml string.unquoted.eml
+#                               ^^ punctuation.definition.string.end.eml
+Subject: =?utf-8*en?q?Language_Tag?=
+# <- meta.mapping.key.header.eml keyword.other.eml
+#        ^^ punctuation.definition.string.begin.eml
+#          ^^^^^^^^ entity.name.enum.eml
+#                   ^ constant.language.eml
+#                                 ^^ punctuation.definition.string.end.eml
+Subject: Folded Header
+ =?utf-8?q?continuation?=
+# <- meta.mapping.value.header.eml markup.heading.eml
+#^^ punctuation.definition.string.begin.eml
+#  ^^^^^ entity.name.enum.eml
+#        ^ constant.language.eml
+#                      ^^ punctuation.definition.string.end.eml
+Date: Wed, 21 Oct 2020 07:28:00 -0400
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^ meta.mapping.key.header.eml keyword.other.eml
+#   ^ punctuation.separator.mapping.key-value.eml
+#     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ constant.numeric.date-time.eml
+#        ^ punctuation.separator.sequence.eml
+#                               ^ keyword.operator.arithmetic.eml
+Date: 21 Oct 2020 07:28:00 -0400
+# <- meta.mapping.key.header.eml keyword.other.eml
+#     ^^^^^^^^^^^^^^^^^^^^^^^^^^ constant.numeric.date-time.eml
+Order-ID: 25
+#         ^^ - constant.numeric.date-time.eml
+X-Encoded: =?utf-8?q?hello_world?=
+#          ^^ punctuation.definition.string.begin.eml
+#            ^^^^^ entity.name.enum.eml
+#                  ^ constant.language.eml
+#                               ^^ punctuation.definition.string.end.eml
+Message-ID: <test-123@example.com>
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#         ^ punctuation.separator.mapping.key-value.eml
+ARC-Seal: i=1; a=rsa-sha256; cv=none; d=example.com;
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#       ^ punctuation.separator.mapping.key-value.eml
+Authentication-Results: mx.example.com; spf=pass
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^^^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#                     ^ punctuation.separator.mapping.key-value.eml
+ARC-Authentication-Results: i=1; mx.example.com; spf=pass
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^^^^^^^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#                         ^ punctuation.separator.mapping.key-value.eml
+Received-SPF: pass (example.com: domain of user designates IP)
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#           ^ punctuation.separator.mapping.key-value.eml
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.com;
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#             ^ punctuation.separator.mapping.key-value.eml
+DomainKey-Signature: a=rsa-sha1; c=nofws; d=example.com;
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#                  ^ punctuation.separator.mapping.key-value.eml
+X-DKIM-Signature: v=1; a=rsa-sha256; d=example.com;
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#               ^ punctuation.separator.mapping.key-value.eml
+Message-Signature: a=rsa-sha256; d=example.com;
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#                ^ punctuation.separator.mapping.key-value.eml
+Content-Type: multipart/mixed; boundary=frontier
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#           ^ punctuation.separator.mapping.key-value.eml
+X-Mailer: MyMailer
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^^^^^ meta.mapping.key.header.eml keyword.other.eml
+#       ^ punctuation.separator.mapping.key-value.eml
+
+This is the body of the message.
+--frontier
+# <- punctuation.separator.sequence.eml
+# ^^^^^^^^ variable.language.eml
+Content-Type: text/plain
+
+This is a plain text part.
+--frontier
+# <- punctuation.separator.sequence.eml
+# ^^^^^^^^ variable.language.eml
+Content-Type: message/rfc822
+#             ^^^^^^^^^^^^^^ entity.name.enum.eml
+
+From: forwarded-author@example.com
+# <- meta.mapping.key.header.eml keyword.other.eml
+#^^^ meta.mapping.key.header.eml keyword.other.eml
+#   ^ punctuation.separator.mapping.key-value.eml
+#     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ markup.underline.link.email.eml
+--frontier
+# <- punctuation.separator.sequence.eml
+Content-Type: text/calendar; method=REQUEST
+#             ^^^^^^^^^^^^^ entity.name.enum.eml
+
+BEGIN:VCALENDAR
+# <- keyword.control.component.begin.ics
+#^^^^ keyword.control.component.begin.ics
+#     ^^^^^^^^^ entity.name.section.ics
+SUMMARY:Team Sync
+# <- keyword.other.property.ics
+#^^^^^^ keyword.other.property.ics
+#      ^ punctuation.separator.key-value.ics
+#       ^^^^^^^^^ string.unquoted.ics
+END:VCALENDAR
+# <- keyword.control.component.end.ics
+#^^ keyword.control.component.end.ics
+#   ^^^^^^^^^ entity.name.section.ics
+--frontier
+# <- punctuation.separator.sequence.eml
+Content-Type: text/x-diff; name="patch.diff"
+#             ^^^^^^^^^^^ entity.name.enum.eml
+
+diff --git a/file b/file
+# <- source.diff
+--frontier--
+# <- punctuation.terminator.eml
+# ^^^^^^^^ variable.language.eml

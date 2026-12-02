@@ -18,6 +18,11 @@ indent_size = 2
 indent_style = tab
 indent_size = 2
 
+# Python plugin and build scripts
+[*.py]
+indent_style = space
+indent_size = 4
+
 # Shell scripts
 [*.sh]
 indent_style = space
@@ -29,8 +34,8 @@ indent_style = space
 indent_size = 2
 trim_trailing_whitespace = false
 
-# JSON configuration
-[*.json]
+# JSON and Sublime Text configuration
+[*.{json,sublime-settings,sublime-keymap,sublime-commands,sublime-menu}]
 indent_style = space
 indent_size = 2
 

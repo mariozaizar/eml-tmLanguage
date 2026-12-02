@@ -1,14 +1,17 @@
 # Auto-detect text files and normalize line endings to LF on checkout
 * text=auto eol=lf
 
-# Explicitly ensure grammar definitions, bundle metadata, and docs use LF line endings
+# Explicitly ensure grammar definitions, plugin code, bundle metadata, and docs use LF line endings
 *.YAML-tmLanguage text eol=lf
 *.tmLanguage text eol=lf
 *.tmPreferences text eol=lf
 *.plist text eol=lf
+*.py text eol=lf
 *.sh text eol=lf
 *.md text eol=lf
 *.json text eol=lf
+*.sublime-commands text eol=lf
+*.sublime-menu text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
 *.txt text eol=lf
@@ -43,6 +46,7 @@
 /RELEASE.md export-ignore
 /SECURITY.md export-ignore
 /TODO.md export-ignore
+/scripts export-ignore
 /tests export-ignore
 *.sublime-project export-ignore
 *.sublime-workspace export-ignore
