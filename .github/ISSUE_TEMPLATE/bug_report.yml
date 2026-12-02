@@ -1,0 +1,64 @@
+name: Bug report
+description: Report incorrect highlighting, parsing errors, or installation issues in Sublime Text 3 or TextMate 2
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue!
+        **Security vulnerabilities** should not be reported here — please use [GitHub Private Vulnerability Reporting](https://github.com/mariozaizar/eml-tmLanguage/security/advisories/new) instead.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+      placeholder: e.g. A header or MIME boundary isn't highlighted as expected in Sublime Text 3 or TextMate 2.
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: Minimal email sample
+      description: Paste a minimal, sanitized `.eml` snippet that reproduces the issue (remove any private data).
+      render: email
+    validations:
+      required: true
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where does this occur?
+      options:
+        - Sublime Text 3
+        - TextMate 2
+        - Both Sublime Text 3 and TextMate 2
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Editor version, package version & OS
+      description: Include your OS, `eml-tmLanguage` version, and Sublime Text 3 build or TextMate 2 version.
+      placeholder: e.g. Sublime Text 3 Build 3211, eml-tmLanguage v0.2.1, macOS 15
+    validations:
+      required: true
+
+  - type: input
+    id: theme
+    attributes:
+      label: Color scheme / theme
+      description: Optional — helpful for highlighting or contrast issues.
+      placeholder: e.g. Mariana, Monokai, Tomorrow Night
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Screenshots, scope output (`Cmd+Option+P` / `Ctrl+Alt+Shift+P` in Sublime Text 3, or `Ctrl+Shift+P` in TextMate 2), or extra notes.
+    validations:
+      required: false

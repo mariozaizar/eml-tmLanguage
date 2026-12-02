@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Sublime Text
+*.sublime-workspace
+*.sublime-project
+
+# TextMate
+.tm_properties
+
+# Editor backups / swap
+*~
+*.swp
+*.swo
+
+# Local build / test caches
+.cache/
+__pycache__/
+*.py[cod]

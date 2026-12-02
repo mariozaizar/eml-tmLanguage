@@ -1,0 +1,54 @@
+name: Validate Grammar
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    name: Validate tmLanguage Bundle & YAML
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Validate XML plist files
+        run: |
+          python3 - << 'EOF'
+          import pathlib, plistlib
+
+          plist_paths = [
+              pathlib.Path("email.tmBundle/info.plist"),
+              *sorted(pathlib.Path("email.tmBundle").rglob("*.tmLanguage")),
+              *sorted(pathlib.Path("email.tmBundle").rglob("*.tmPreferences")),
+          ]
+
+          for path in plist_paths:
+              with path.open("rb") as f:
+                  data = plistlib.load(f)
+              assert isinstance(data, dict), f"{path} did not parse to a dict"
+              print(f"OK: {path}")
+          EOF
+
+      - name: Validate YAML grammar source
+        run: |
+          python3 -c "import yaml" 2>/dev/null || python3 -m pip install --quiet pyyaml
+          python3 - << 'EOF'
+          import pathlib, yaml
+
+          yaml_path = pathlib.Path("email.tmBundle/Syntaxes/email.YAML-tmLanguage")
+          with yaml_path.open("r", encoding="utf-8") as f:
+              data = yaml.safe_load(f)
+          assert isinstance(data, dict), f"{yaml_path} did not parse to a dict"
+          print(f"OK: {yaml_path}")
+          EOF
