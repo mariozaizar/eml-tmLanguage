@@ -1,5 +1,5 @@
 # [PackageDev] target_format: plist, ext: tmLanguage
-name: Email (TextMate)
+name: Email
 scopeName: text.eml
 fileTypes:
   - eml
