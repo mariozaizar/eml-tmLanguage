@@ -26,7 +26,7 @@ git clone https://github.com/mariozaizar/eml-tmLanguage.git "$HOME/.config/subli
 git clone https://github.com/mariozaizar/eml-tmLanguage.git "%APPDATA%\Sublime Text 3\Packages\Email"
 ```
 
-Once installed, open any `.eml`, `.msg`, `.mbx`, or `.mboxz` file — Sublime Text 3 will automatically apply the grammar (or choose it manually via **View → Syntax → Email (TextMate)**).
+Once installed, open any `.eml`, `.msg`, `.mbx`, or `.mboxz` file — Sublime Text 3 will automatically apply the grammar (or choose it manually via **View → Syntax → Email**).
 
 ---
 
@@ -36,9 +36,9 @@ Once installed, open any `.eml`, `.msg`, `.mbx`, or `.mboxz` file — Sublime Te
 
 1. Download the latest release archive (or clone this repository).
 2. Double-click `email.tmBundle` in Finder, or right-click and select **Open With → TextMate**.
-3. Click **Yes** when TextMate asks: *"Would you like to install the 'Email (TextMate)' bundle?"*
+3. Click **Yes** when TextMate asks: *"Would you like to install the 'Email' bundle?"*
 4. Confirm installation in **TextMate → Settings (or Preferences) → Bundles** and search for **Email**.
-5. Open any `.eml`, `.msg`, `.mbx`, or `.mboxz` file — TextMate will automatically select **Email (TextMate)** (or choose it manually from the language selector in the status bar).
+5. Open any `.eml`, `.msg`, `.mbx`, or `.mboxz` file — TextMate will automatically select **Email** (or choose it manually from the language selector in the status bar).
 
 ### Manual Installation (Git Clone)
 

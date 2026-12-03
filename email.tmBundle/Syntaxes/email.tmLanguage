@@ -14,7 +14,7 @@
 	<key>foldingStopMarker</key>
 	<string>^--['()+_,./:=?-]*[a-zA-Z0-9][a-zA-Z0-9'()+_,./:=?-]*--[ \t]*$|^\s*\)</string>
 	<key>name</key>
-	<string>Email (TextMate)</string>
+	<string>Email</string>
 	<key>patterns</key>
 	<array>
 		<dict>
