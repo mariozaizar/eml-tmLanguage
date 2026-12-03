@@ -45,7 +45,6 @@
 /INSTALL.md export-ignore
 /RELEASE.md export-ignore
 /SECURITY.md export-ignore
-/TODO.md export-ignore
 /scripts export-ignore
 /tests export-ignore
 *.sublime-project export-ignore

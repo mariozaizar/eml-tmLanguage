@@ -67,8 +67,8 @@ Sublime Text 4 (Build 4143+) and `bat` are supported by the dedicated **[email.s
 
 ## Links
 
-- **PackageControl: [EML (E-Mail)](https://packagecontrol.io/packages/EML%20(E-Mail))**
-- **Documentation**: [FEATURES.md](FEATURES.md) · [INSTALL.md](INSTALL.md) · [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [TODO.md](TODO.md)
+- **PackageControl:** [EML (E-Mail)](https://packagecontrol.io/packages/EML%20(E-Mail))
+- **Documentation**: [FEATURES.md](FEATURES.md) · [INSTALL.md](INSTALL.md) · [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Community & Policies**: [ACCESSIBILITY.md](ACCESSIBILITY.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [LICENSE.md](LICENSE.md)
 - **Sibling Packages**: [email.sublime-syntax](https://github.com/mariozaizar/email.sublime-syntax) *(Sublime Text 4 & `bat`)* · [language-eml](https://github.com/mariozaizar/language-eml) *(Pulsar)*
 - **Created by**: [@mariozaizar](https://about.me/mariozaizar)
