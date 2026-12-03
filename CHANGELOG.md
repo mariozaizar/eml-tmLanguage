@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-02
+
+### Changed
+- **Grammar Display Name**: Simplified the syntax display name from `Email (TextMate)` to `Email` in `email.tmBundle/Syntaxes/email.YAML-tmLanguage`, `email.tmBundle/Syntaxes/email.tmLanguage`, and `INSTALL.md` to match `email.tmBundle/info.plist` ([#11](https://github.com/mariozaizar/eml-tmLanguage/pull/11)).
+- **README Formatting**: Fixed bold markdown formatting on the Package Control link and removed the retired `TODO.md` link in `README.md` ([#11](https://github.com/mariozaizar/eml-tmLanguage/pull/11)).
+
+### Removed
+- **Completed Parity Tracker**: Removed `TODO.md` and its `.gitattributes` `export-ignore` entry ([#11](https://github.com/mariozaizar/eml-tmLanguage/pull/11)).
+
 ## [0.2.2] - 2026-12-02
 
 ### Added
@@ -76,7 +85,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Initial Release**: Added `.tmLanguage` / `.YAML-tmLanguage` email syntax highlighting grammar (`eml-tmLanguage`) and initial documentation.
 
-[Unreleased]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/mariozaizar/eml-tmLanguage/compare/e0909fc...v0.2.1
 [0.2.0]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.1.3...e0909fc
