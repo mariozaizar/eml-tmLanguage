@@ -1,37 +1,35 @@
 # eml-tmLanguage
 
-**An RFC-faithful email syntax highlighting and inspection toolkit for Sublime Text 3 and TextMate 2.**
+Feature-rich email support for [Sublime Text 3](https://www.sublimetext.com/3) and [TextMate 2](https://macromates.com/), built on **TextMate grammars** and open email standards.
 
 ![eml-tmLanguage preview](.github/social.png)
 
-Turn raw `.eml`, `.msg`, `.mbx`, and `.mboxz` files into readable, navigable documents in **[Sublime Text 3](https://www.sublimetext.com/3)** (primary) and **[TextMate 2](https://macromates.com/)** — with delivery trace highlighting, nested MIME support, embedded formats, hover previews, in-place decoding, and attachment export.
-
----
-
-## Screenshots
-
-### Sublime Text 3 *(3.2.2)*
-
-![eml-tmLanguage demo in Sublime Text 3.2.2](.github/ST3-demo.png)
-
-### TextMate 2 *(2.0.23)*
-
-![eml-tmLanguage demo in TextMate 2.0.23](.github/TM2-demo.png)
-
----
-
 ## Highlights
 
-- **Headers & Delivery Traces** — Highlights standard, authentication (`DKIM`, `SPF`, `ARC`), and multi-hop `Received:` headers with relay IPs, protocols, TLS details, and timestamps.
-- **Nested MIME & Embedded Formats** — Separates nested multipart sections and highlights embedded HTML, XML, `.ics` invites, `.diff`/`.patch` files, and attached `.eml` messages.
-- **Hover Previews *(Sublime Text 3)*** — Preview inline Base64 images, decoded text blocks, and Local + UTC timestamps on hover.
-- **In-Place Decode & Export *(Sublime Text 3)*** — Decode Base64, Encoded-Words, and Quoted-Printable right in place, or export binary and text attachments straight to disk.
-- **Quick Navigation & Editing** — Jump through message structure with `Goto Symbol`, search folders by `Message-ID`, toggle comments (`Cmd+/` / `Ctrl+/`), and fold MIME boundaries/comments.
-- **Theme-Native** — Uses standard `text.eml` scopes so emails adapt naturally across light and dark Sublime Text 3 and TextMate 2 color schemes.
+### Headers & Delivery Traces
+- Highlights standard, authentication (`DKIM`, `SPF`, `ARC`), custom `X-*`, MIME, and multi-hop `Received:` headers with relay IPs, protocols, TLS details, and timestamps.
+
+### Nested MIME & Embedded Formats
+- Separates nested multipart sections and highlights embedded HTML (including AMP HTML), XML, JSON, `.ics` invites, `.diff`/`.patch` files, and attached `.eml` messages.
+
+### Hover Previews *(Sublime Text 3)*
+- Preview inline Base64 images, decoded Base64 text blocks, decoded RFC 2047 encoded-words, and Local + UTC timestamps on hover.
+
+### In-Place Decode & Export *(Sublime Text 3)*
+- Decode Base64, Encoded-Words, and Quoted-Printable right in place, or export binary and text attachments straight to disk.
+
+### Quick Navigation & Editing
+- Jump through message structure with `Goto Symbol`, search folders by `Message-ID`, toggle comments (`Cmd+/` / `Ctrl+/`), and fold MIME boundaries and comments.
+
+### Theme-Native
+- Uses standard `text.eml` scopes so emails adapt naturally across light and dark Sublime Text 3 and TextMate 2 color schemes.
 
 See **[FEATURES.md](FEATURES.md)** for the complete feature guide and editor comparison.
 
----
+## Screenshots
+
+![eml-tmLanguage demo in Sublime Text 3](.github/ST3-demo.png)
+![eml-tmLanguage demo in TextMate 2](.github/TM2-demo.png)
 
 ## Installation
 
@@ -51,24 +49,31 @@ git clone https://github.com/mariozaizar/eml-tmLanguage.git "$HOME/Library/Appli
 
 For Linux/Windows Sublime Text 3 paths, local development symlinks (`./scripts/link_sublime.sh`), and verification steps, see **[INSTALL.md](INSTALL.md)**.
 
----
-
 ## FAQ
 
-### Using Sublime Text 4 or `bat`?
+- **Why do Quoted-Printable HTML attributes like `style=3D"..."` have misaligned quote highlighting?**
+  The `.tmLanguage` format cannot inject Quoted-Printable rules inside `text.html.basic`'s internal tag contexts, so HTML sees `=3D` as an unquoted value before `"`. In Sublime Text 3, run **Email: Decode Quoted-Printable** from the Command Palette or right-click menu to unwrap and decode the part in place for full HTML highlighting.
+- **Using Sublime Text 4 or bat?**
+  Sublime Text 4 (Build 4143+) and bat are supported by the dedicated [email.sublime-syntax](https://github.com/mariozaizar/email.sublime-syntax) repository (available on Package Control as **EML (E-Mail)**). `eml-tmLanguage` focuses on **Sublime Text 3** and **TextMate 2** via `.tmLanguage`.
+- **Why does this repository include both `.YAML-tmLanguage` and `.tmLanguage`?**
+  `email.YAML-tmLanguage` is the human-readable YAML source format, while `email.tmLanguage` is the compiled XML property list consumed directly by Sublime Text 3 and TextMate 2 (generated reproducibly with `python3 scripts/build_grammar.py`). See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
-Sublime Text 4 (Build 4143+) and `bat` are supported by the dedicated **[email.sublime-syntax](https://github.com/mariozaizar/email.sublime-syntax)** repository (available on Package Control as **EML (E-Mail)**). `eml-tmLanguage` focuses on **Sublime Text 3** and **TextMate 2** via `.tmLanguage`.
+## References
 
-### Why does this repository include both `.YAML-tmLanguage` and `.tmLanguage`?
-
-`email.YAML-tmLanguage` is the human-readable YAML source format, while `email.tmLanguage` is the compiled XML property list consumed directly by Sublime Text 3 and TextMate 2 (generated reproducibly with `python3 scripts/build_grammar.py`). See **[CONTRIBUTING.md](CONTRIBUTING.md)** for details.
-
----
-
-## Links
-
-- **PackageControl:** [EML (E-Mail)](https://packagecontrol.io/packages/EML%20(E-Mail))
-- **Documentation**: [FEATURES.md](FEATURES.md) · [INSTALL.md](INSTALL.md) · [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Community & Policies**: [ACCESSIBILITY.md](ACCESSIBILITY.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [LICENSE.md](LICENSE.md)
-- **Sibling Packages**: [email.sublime-syntax](https://github.com/mariozaizar/email.sublime-syntax) *(Sublime Text 4 & `bat`)* · [language-eml](https://github.com/mariozaizar/language-eml) *(Pulsar)*
+- **Package Control**:
+  - [EML (E-Mail)](https://packagecontrol.io/packages/EML%20(E-Mail))
+- **Documentation**:
+  - [FEATURES.md](FEATURES.md)
+  - [INSTALL.md](INSTALL.md)
+  - [CHANGELOG.md](CHANGELOG.md)
+  - [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Community & Policies**:
+  - [ACCESSIBILITY.md](ACCESSIBILITY.md)
+  - [SECURITY.md](SECURITY.md)
+  - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+  - [LICENSE.md](LICENSE.md)
+- **Sibling Packages**:
+  - [email.sublime-syntax](https://github.com/mariozaizar/email.sublime-syntax) *(Sublime Text 4 & bat)*
+  - [language-eml](https://github.com/mariozaizar/language-eml) *(Pulsar & Atom)*
+  - [zed-email](https://github.com/mariozaizar/zed-email) *(Zed)*
 - **Created by**: [@mariozaizar](https://about.me/mariozaizar)

@@ -2,11 +2,9 @@
 
 This document provides operational context, technical constraints, verification protocols, and contribution rules for AI coding agents (such as GitHub Copilot, Claude Code, Cursor, Windsurf, Aider, Codex, and Antigravity) working in this repository.
 
----
-
 ## 1. Project Overview
 
-`eml-tmLanguage` (`email.tmBundle`) is a `.tmLanguage` syntax package, editor bundle, and Sublime Text 3 Python 3.3 plugin for email message formats (`.eml`, `.msg`, `.mbx`, `.mboxz`) targeting **Sublime Text 3** (primary) and **TextMate 2**.
+`eml-tmLanguage` (`email.tmBundle`) is a `.tmLanguage` syntax package, editor bundle, and Sublime Text 3 Python 3.3 plugin for email message formats (`.eml`, `.msg`, `.mbx`, `.mbox`, `.mboxz`) targeting **Sublime Text 3** (primary) and **TextMate 2**.
 
 ### Key Components
 
@@ -17,9 +15,7 @@ This document provides operational context, technical constraints, verification 
 - **`email_plugin.py`**, **`Default.sublime-commands`**, **`Context.sublime-menu`**: Python 3.3-compatible Sublime Text 3 plugin providing hover previews (Base64 images/text, Local + UTC timestamps), in-place decoders, and attachment export (ignored by TextMate 2).
 - **`scripts/build_grammar.py`** & **`scripts/link_sublime.sh`**: Reproducible YAML → plist compiler (`--check` enforced in CI) and local dev symlink helper.
 - **`tests/syntax_test_*.eml`** & **`tests/test_plugin.py`**: Sublime Text 3 (Build 3211) syntax test suite and Python unit/compatibility tests.
-- **`tests/fixtures/*.eml`**: Sanitized email fixtures used for visual verification and unit testing.
-
----
+- **`tests/fixtures/emails/`**: Centralized raw email fixture corpus synced from the `emails/` directory of [`mariozaizar/emails`](https://github.com/mariozaizar/emails) release archives (updated via `.github/workflows/sync-fixtures.yml` or `./scripts/sync_fixtures.sh`) for visual verification and unit testing.
 
 ## 2. Technical Guidelines & Constraints for Agents
 
@@ -42,8 +38,6 @@ This document provides operational context, technical constraints, verification 
 - **Python (`email_plugin.py`, `scripts/*.py`, `tests/*.py`)**: Strictly 4-space indentation, PEP 8 compliant.
 - **Line Endings**: Unix `LF` only (enforced by `.editorconfig` and `.gitattributes`).
 
----
-
 ## 3. Verification & Validation Commands
 
 When modifying grammar definitions, preferences, plugin code, or workflow files, run:
@@ -58,8 +52,6 @@ On macOS, also lint plists:
 plutil -lint email.tmBundle/info.plist email.tmBundle/Syntaxes/email.tmLanguage email.tmBundle/Preferences/*.tmPreferences
 ```
 
----
-
 ## 4. Pull Request & Contribution Rules
 
 - **Branch Protection & Direct Pushes**: AI agents must **never** push commits directly to the default branch (`master` or `main`). All work must be developed on a dedicated feature or topic branch and submitted via a Pull Request.
@@ -67,6 +59,7 @@ plutil -lint email.tmBundle/info.plist email.tmBundle/Syntaxes/email.tmLanguage 
 - **Focused Scope**: Keep changes focused on a single feature, scope fix, or enhancement.
 - **Changelog & Full Release Preparation**:
   - AI agents **must** do all the work required to prepare a complete release in their PRs.
+  - **Version Ceiling (`< v0.3.0`)**: This repository **must never** reach `>= v0.3.0` (`0.2.x` line only) because Sublime Text 4 took over at `v0.3.0+` via Package Control routing (`email.sublime-syntax`). Always increment the patch version (`0.2.x` → `0.2.x+1`) regardless of change scope.
   - Stage the proposed version directly in `CHANGELOG.md` with today's date in `YYYY-MM-DD`, document all added/changed/fixed items under standard subheadings with PR links, and update the comparison links at the bottom of `CHANGELOG.md`.
   - Keep these entries synchronized and accurate as the PR evolves across commits and reviews.
 - **Security**: Never file public issues or PRs for security vulnerabilities or ReDoS exploits. Refer to `SECURITY.md` for private disclosure via GitHub Security Advisories.

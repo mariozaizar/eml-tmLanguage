@@ -7,8 +7,11 @@
 		<string>eml</string>
 		<string>msg</string>
 		<string>mbx</string>
+		<string>mbox</string>
 		<string>mboxz</string>
 	</array>
+	<key>firstLineMatch</key>
+	<string>^(From \S+|(Return-Path|Delivered-To|Received|MIME-Version|Message-ID|From|To|Subject|Date):)</string>
 	<key>foldingStartMarker</key>
 	<string>^--['()+_,./:=?-]*[a-zA-Z0-9][a-zA-Z0-9'()+_,./:=?-]*[ \t]*$|\([^)\n]*$</string>
 	<key>foldingStopMarker</key>
@@ -17,6 +20,30 @@
 	<string>Email</string>
 	<key>patterns</key>
 	<array>
+		<dict>
+			<key>captures</key>
+			<dict>
+				<key>1</key>
+				<dict>
+					<key>name</key>
+					<string>keyword.other.envelope.eml</string>
+				</dict>
+				<key>2</key>
+				<dict>
+					<key>name</key>
+					<string>markup.underline.link.email.eml</string>
+				</dict>
+				<key>3</key>
+				<dict>
+					<key>name</key>
+					<string>constant.numeric.date-time.eml</string>
+				</dict>
+			</dict>
+			<key>match</key>
+			<string>^(From)[ \t]+(\S+)[ \t]+((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+[ \t0-3]?\d[ \t]+\d{2}:\d{2}:\d{2}(?:[ \t]+[A-Z]{2,5})?[ \t]+\d{4})[ \t]*$</string>
+			<key>name</key>
+			<string>meta.envelope.mbox.eml</string>
+		</dict>
 		<dict>
 			<key>begin</key>
 			<string>^((?i:Received))(:)</string>
@@ -34,7 +61,7 @@
 				</dict>
 			</dict>
 			<key>end</key>
-			<string>(?=not)possible</string>
+			<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 			<key>patterns</key>
 			<array>
 				<dict>
@@ -81,7 +108,7 @@
 				<key>1</key>
 				<dict>
 					<key>name</key>
-					<string>meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml</string>
+					<string>meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml entity.name.tag.header.eml</string>
 				</dict>
 				<key>2</key>
 				<dict>
@@ -90,7 +117,7 @@
 				</dict>
 			</dict>
 			<key>end</key>
-			<string>(?=not)possible</string>
+			<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 			<key>patterns</key>
 			<array>
 				<dict>
@@ -137,7 +164,7 @@
 				<key>1</key>
 				<dict>
 					<key>name</key>
-					<string>meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml</string>
+					<string>meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml entity.name.tag.header.eml</string>
 				</dict>
 				<key>2</key>
 				<dict>
@@ -146,7 +173,7 @@
 				</dict>
 			</dict>
 			<key>end</key>
-			<string>(?=not)possible</string>
+			<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 			<key>patterns</key>
 			<array>
 				<dict>
@@ -187,6 +214,118 @@
 		</dict>
 		<dict>
 			<key>begin</key>
+			<string>^((?i:In-Reply-To|References))(:)</string>
+			<key>beginCaptures</key>
+			<dict>
+				<key>1</key>
+				<dict>
+					<key>name</key>
+					<string>meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml entity.name.tag.header.eml</string>
+				</dict>
+				<key>2</key>
+				<dict>
+					<key>name</key>
+					<string>meta.block.header.eml punctuation.separator.mapping.key-value.eml</string>
+				</dict>
+			</dict>
+			<key>end</key>
+			<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
+			<key>patterns</key>
+			<array>
+				<dict>
+					<key>begin</key>
+					<string>(?!^)(?!$)</string>
+					<key>contentName</key>
+					<string>meta.block.header.eml meta.mapping.value.header.eml</string>
+					<key>end</key>
+					<string>^(?=\S|$)</string>
+					<key>patterns</key>
+					<array>
+						<dict>
+							<key>include</key>
+							<string>#id-reference-header-value-items</string>
+						</dict>
+					</array>
+				</dict>
+				<dict>
+					<key>begin</key>
+					<string>^(?=[ \t]+\S)</string>
+					<key>contentName</key>
+					<string>meta.block.header.eml meta.mapping.value.header.eml</string>
+					<key>end</key>
+					<string>^(?=\S|$)</string>
+					<key>patterns</key>
+					<array>
+						<dict>
+							<key>include</key>
+							<string>#id-reference-header-value-items</string>
+						</dict>
+					</array>
+				</dict>
+				<dict>
+					<key>include</key>
+					<string>#root-headers-and-body</string>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<key>begin</key>
+			<string>^((?i:Content-ID))(:)</string>
+			<key>beginCaptures</key>
+			<dict>
+				<key>1</key>
+				<dict>
+					<key>name</key>
+					<string>meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml</string>
+				</dict>
+				<key>2</key>
+				<dict>
+					<key>name</key>
+					<string>meta.block.header.eml punctuation.separator.mapping.key-value.eml</string>
+				</dict>
+			</dict>
+			<key>end</key>
+			<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
+			<key>patterns</key>
+			<array>
+				<dict>
+					<key>begin</key>
+					<string>(?!^)(?!$)</string>
+					<key>contentName</key>
+					<string>meta.block.header.eml meta.mapping.value.header.eml</string>
+					<key>end</key>
+					<string>^(?=\S|$)</string>
+					<key>patterns</key>
+					<array>
+						<dict>
+							<key>include</key>
+							<string>#id-reference-header-value-items</string>
+						</dict>
+					</array>
+				</dict>
+				<dict>
+					<key>begin</key>
+					<string>^(?=[ \t]+\S)</string>
+					<key>contentName</key>
+					<string>meta.block.header.eml meta.mapping.value.header.eml</string>
+					<key>end</key>
+					<string>^(?=\S|$)</string>
+					<key>patterns</key>
+					<array>
+						<dict>
+							<key>include</key>
+							<string>#id-reference-header-value-items</string>
+						</dict>
+					</array>
+				</dict>
+				<dict>
+					<key>include</key>
+					<string>#root-headers-and-body</string>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<key>begin</key>
 			<string>^((?i:Content-Type))(:)[ \t]*((?i:multipart/[\w.-]+))\b</string>
 			<key>beginCaptures</key>
 			<dict>
@@ -207,7 +346,7 @@
 				</dict>
 			</dict>
 			<key>end</key>
-			<string>(?=not)possible</string>
+			<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 			<key>patterns</key>
 			<array>
 				<dict>
@@ -222,7 +361,7 @@
 		</dict>
 		<dict>
 			<key>begin</key>
-			<string>^((?i:(?!Content-Type\b|Content-Transfer-Encoding\b)[a-z0-9-]+))\b(:)</string>
+			<string>^((?i:MIME-Version|Content-Disposition|Content-Description))(:)</string>
 			<key>beginCaptures</key>
 			<dict>
 				<key>1</key>
@@ -237,7 +376,102 @@
 				</dict>
 			</dict>
 			<key>end</key>
-			<string>(?=not)possible</string>
+			<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
+			<key>patterns</key>
+			<array>
+				<dict>
+					<key>include</key>
+					<string>#header-value-rest</string>
+				</dict>
+				<dict>
+					<key>include</key>
+					<string>#root-headers-and-body</string>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<key>begin</key>
+			<string>^(?x:(
+  ARC-[A-Za-z0-9-]+|
+  Authentication-Results|
+  (?:[xX]-)?(?:\w+-)*(?:DomainKey|DKIM|Message)-Signature|
+  Received-SPF
+))(:)</string>
+			<key>beginCaptures</key>
+			<dict>
+				<key>1</key>
+				<dict>
+					<key>name</key>
+					<string>meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml support.type.header.eml</string>
+				</dict>
+				<key>2</key>
+				<dict>
+					<key>name</key>
+					<string>meta.block.header.eml punctuation.separator.mapping.key-value.eml</string>
+				</dict>
+			</dict>
+			<key>end</key>
+			<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
+			<key>patterns</key>
+			<array>
+				<dict>
+					<key>include</key>
+					<string>#header-value-rest</string>
+				</dict>
+				<dict>
+					<key>include</key>
+					<string>#root-headers-and-body</string>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<key>begin</key>
+			<string>^((?i:x-[a-z0-9-]+))\b(:)</string>
+			<key>beginCaptures</key>
+			<dict>
+				<key>1</key>
+				<dict>
+					<key>name</key>
+					<string>meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml entity.other.attribute-name.header.eml</string>
+				</dict>
+				<key>2</key>
+				<dict>
+					<key>name</key>
+					<string>meta.block.header.eml punctuation.separator.mapping.key-value.eml</string>
+				</dict>
+			</dict>
+			<key>end</key>
+			<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
+			<key>patterns</key>
+			<array>
+				<dict>
+					<key>include</key>
+					<string>#header-value-rest</string>
+				</dict>
+				<dict>
+					<key>include</key>
+					<string>#root-headers-and-body</string>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<key>begin</key>
+			<string>^((?i:(?!Content-Type\b|Content-Transfer-Encoding\b)[a-z0-9-]+))\b(:)</string>
+			<key>beginCaptures</key>
+			<dict>
+				<key>1</key>
+				<dict>
+					<key>name</key>
+					<string>meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml entity.name.tag.header.eml</string>
+				</dict>
+				<key>2</key>
+				<dict>
+					<key>name</key>
+					<string>meta.block.header.eml punctuation.separator.mapping.key-value.eml</string>
+				</dict>
+			</dict>
+			<key>end</key>
+			<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 			<key>patterns</key>
 			<array>
 				<dict>
@@ -604,6 +838,8 @@
 							<string>punctuation.definition.string.end.eml</string>
 						</dict>
 					</dict>
+					<key>name</key>
+					<string>meta.encoded-word.eml</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -659,6 +895,8 @@
 							<string>punctuation.definition.string.end.eml</string>
 						</dict>
 					</dict>
+					<key>name</key>
+					<string>meta.encoded-word.eml</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -775,6 +1013,52 @@
 					<string>#header-comment</string>
 				</dict>
 				<dict>
+					<key>captures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>punctuation.definition.string.begin.eml</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>punctuation.definition.string.end.eml</string>
+						</dict>
+					</dict>
+					<key>match</key>
+					<string>(?:^|(?&lt;=[ \t:,]))(&lt;)(&gt;)(?=[ \t;,\r\n]|$)</string>
+					<key>name</key>
+					<string>constant.language.null-sender.eml</string>
+				</dict>
+				<dict>
+					<key>captures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>string.unquoted.display-name.eml</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>punctuation.definition.string.begin.eml</string>
+						</dict>
+						<key>3</key>
+						<dict>
+							<key>name</key>
+							<string>markup.underline.link.email.eml</string>
+						</dict>
+						<key>4</key>
+						<dict>
+							<key>name</key>
+							<string>punctuation.definition.string.end.eml</string>
+						</dict>
+					</dict>
+					<key>match</key>
+					<string>(?:^|(?&lt;=[:,]))[ \t]+([^\s"&lt;&gt;,;:=()?@](?:[^"&lt;&gt;,;:=()@\r\n]{0,120}[^\s"&lt;&gt;,;:=()?@])?)[ \t]+(&lt;)((?i:[-a-z0-9._+]+@[-a-z0-9.]+))(&gt;)</string>
+				</dict>
+				<dict>
 					<key>include</key>
 					<string>#common</string>
 				</dict>
@@ -872,7 +1156,7 @@
 						<key>1</key>
 						<dict>
 							<key>name</key>
-							<string>meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml</string>
+							<string>meta.block.header.eml meta.mapping.key.header.eml entity.name.tag.header.eml</string>
 						</dict>
 						<key>2</key>
 						<dict>
@@ -900,7 +1184,7 @@
 						<key>1</key>
 						<dict>
 							<key>name</key>
-							<string>meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml</string>
+							<string>meta.block.header.eml meta.mapping.key.header.eml entity.name.tag.header.eml</string>
 						</dict>
 						<key>2</key>
 						<dict>
@@ -928,7 +1212,7 @@
 						<key>1</key>
 						<dict>
 							<key>name</key>
-							<string>meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml</string>
+							<string>meta.block.header.eml meta.mapping.key.header.eml entity.name.tag.header.eml</string>
 						</dict>
 						<key>2</key>
 						<dict>
@@ -945,6 +1229,34 @@
 						<dict>
 							<key>include</key>
 							<string>#message-id-header-value-items</string>
+						</dict>
+					</array>
+				</dict>
+				<dict>
+					<key>begin</key>
+					<string>^((?i:In-Reply-To|References))(:)</string>
+					<key>beginCaptures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml meta.mapping.key.header.eml entity.name.tag.header.eml</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml punctuation.separator.mapping.key-value.eml</string>
+						</dict>
+					</dict>
+					<key>contentName</key>
+					<string>meta.block.header.eml meta.mapping.value.header.eml</string>
+					<key>end</key>
+					<string>^(?=\S|$)</string>
+					<key>patterns</key>
+					<array>
+						<dict>
+							<key>include</key>
+							<string>#id-reference-header-value-items</string>
 						</dict>
 					</array>
 				</dict>
@@ -978,9 +1290,65 @@
 				</dict>
 				<dict>
 					<key>begin</key>
+					<string>^((?i:Content-ID))(:)</string>
+					<key>beginCaptures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml punctuation.separator.mapping.key-value.eml</string>
+						</dict>
+					</dict>
+					<key>contentName</key>
+					<string>meta.block.header.eml meta.mapping.value.header.eml</string>
+					<key>end</key>
+					<string>^(?=\S|$)</string>
+					<key>patterns</key>
+					<array>
+						<dict>
+							<key>include</key>
+							<string>#id-reference-header-value-items</string>
+						</dict>
+					</array>
+				</dict>
+				<dict>
+					<key>begin</key>
+					<string>^((?i:MIME-Version|Content-Disposition|Content-Description))(:)</string>
+					<key>beginCaptures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml punctuation.separator.mapping.key-value.eml</string>
+						</dict>
+					</dict>
+					<key>contentName</key>
+					<string>meta.block.header.eml meta.mapping.value.header.eml</string>
+					<key>end</key>
+					<string>^(?=\S|$)</string>
+					<key>patterns</key>
+					<array>
+						<dict>
+							<key>include</key>
+							<string>#header-value-items</string>
+						</dict>
+					</array>
+				</dict>
+				<dict>
+					<key>begin</key>
 					<string>^(?x:(
-  ARC-Seal|
-  (?:ARC-)?(?:Authentication-Results)|
+  ARC-[A-Za-z0-9-]+|
+  Authentication-Results|
   (?:[xX]-)?(?:\w+-)*(?:DomainKey|DKIM|Message)-Signature|
   Received-SPF
 ))(:)</string>
@@ -989,7 +1357,7 @@
 						<key>1</key>
 						<dict>
 							<key>name</key>
-							<string>meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml</string>
+							<string>meta.block.header.eml meta.mapping.key.header.eml support.type.header.eml</string>
 						</dict>
 						<key>2</key>
 						<dict>
@@ -1044,13 +1412,13 @@
 				</dict>
 				<dict>
 					<key>begin</key>
-					<string>^((?i:(?:x-)?[a-z0-9-]+))\b(:)</string>
+					<string>^((?i:x-[a-z0-9-]+))\b(:)</string>
 					<key>beginCaptures</key>
 					<dict>
 						<key>1</key>
 						<dict>
 							<key>name</key>
-							<string>meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml</string>
+							<string>meta.block.header.eml meta.mapping.key.header.eml entity.other.attribute-name.header.eml</string>
 						</dict>
 						<key>2</key>
 						<dict>
@@ -1069,6 +1437,70 @@
 							<string>#header-value-items</string>
 						</dict>
 					</array>
+				</dict>
+				<dict>
+					<key>begin</key>
+					<string>^((?i:[a-z0-9-]+))\b(:)</string>
+					<key>beginCaptures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml meta.mapping.key.header.eml entity.name.tag.header.eml</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml punctuation.separator.mapping.key-value.eml</string>
+						</dict>
+					</dict>
+					<key>contentName</key>
+					<string>meta.block.header.eml meta.mapping.value.header.eml</string>
+					<key>end</key>
+					<string>^(?=\S|$)</string>
+					<key>patterns</key>
+					<array>
+						<dict>
+							<key>include</key>
+							<string>#header-value-items</string>
+						</dict>
+					</array>
+				</dict>
+			</array>
+		</dict>
+		<key>id-reference-header-value-items</key>
+		<dict>
+			<key>patterns</key>
+			<array>
+				<dict>
+					<key>include</key>
+					<string>#header-comment</string>
+				</dict>
+				<dict>
+					<key>captures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>punctuation.definition.string.begin.eml</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>entity.name.label.eml</string>
+						</dict>
+						<key>3</key>
+						<dict>
+							<key>name</key>
+							<string>punctuation.definition.string.end.eml</string>
+						</dict>
+					</dict>
+					<key>match</key>
+					<string>(&lt;)((?i:[-a-z0-9._+!#$%&amp;'*/=?^`{|}~]+@[-a-z0-9.]+))(&gt;)</string>
+				</dict>
+				<dict>
+					<key>include</key>
+					<string>#header-value-items</string>
 				</dict>
 			</array>
 		</dict>
@@ -1568,7 +2000,7 @@
 				</dict>
 				<dict>
 					<key>begin</key>
-					<string>^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/x-(?:diff|patch))|(text/x-(?:diff|patch)))\b</string>
+					<string>^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)(?:text/x-(?:diff|patch)|application/x-patch))|((?:text/x-(?:diff|patch)|application/x-patch)))\b</string>
 					<key>beginCaptures</key>
 					<dict>
 						<key>1</key>
@@ -1623,7 +2055,7 @@
 				</dict>
 				<dict>
 					<key>begin</key>
-					<string>^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/(?:watch-)?html)|(text/(?:watch-)?html))\b</string>
+					<string>^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/(?:x-amp-)?html)|(text/(?:x-amp-)?html))\b</string>
 					<key>beginCaptures</key>
 					<dict>
 						<key>1</key>
@@ -1811,6 +2243,96 @@
 								<dict>
 									<key>include</key>
 									<string>text.xml</string>
+								</dict>
+							</array>
+						</dict>
+						<dict>
+							<key>include</key>
+							<string>#headers</string>
+						</dict>
+					</array>
+				</dict>
+				<dict>
+					<key>begin</key>
+					<string>^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)(?:text|application)/(?:[\w.+-]+\+)?json)|((?:text|application)/(?:[\w.+-]+\+)?json))\b</string>
+					<key>beginCaptures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml punctuation.separator.mapping.key-value.eml</string>
+						</dict>
+						<key>3</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml</string>
+						</dict>
+						<key>4</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml</string>
+						</dict>
+					</dict>
+					<key>end</key>
+					<string>^(?=--['()+_,./:=?-]*[a-zA-Z0-9][a-zA-Z0-9'()+_,./:=?-]*(?:--)?[ \t]*$)</string>
+					<key>patterns</key>
+					<array>
+						<dict>
+							<key>include</key>
+							<string>#content-type-header-rest</string>
+						</dict>
+						<dict>
+							<key>begin</key>
+							<string>^((?i:Content-Transfer-Encoding))(:)[ \t]*(base64)\b</string>
+							<key>beginCaptures</key>
+							<dict>
+								<key>1</key>
+								<dict>
+									<key>name</key>
+									<string>meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml</string>
+								</dict>
+								<key>2</key>
+								<dict>
+									<key>name</key>
+									<string>meta.block.header.eml punctuation.separator.mapping.key-value.eml</string>
+								</dict>
+								<key>3</key>
+								<dict>
+									<key>name</key>
+									<string>meta.block.header.eml constant.language.eml</string>
+								</dict>
+							</dict>
+							<key>end</key>
+							<string>^(?=--['()+_,./:=?-]*[a-zA-Z0-9][a-zA-Z0-9'()+_,./:=?-]*(?:--)?[ \t]*$)</string>
+							<key>patterns</key>
+							<array>
+								<dict>
+									<key>include</key>
+									<string>#header-value-rest</string>
+								</dict>
+								<dict>
+									<key>include</key>
+									<string>#part-base64-headers-and-body</string>
+								</dict>
+							</array>
+						</dict>
+						<dict>
+							<key>begin</key>
+							<string>^[ \t]*\n</string>
+							<key>contentName</key>
+							<string>meta.region.body.email source.json</string>
+							<key>end</key>
+							<string>^(?=--['()+_,./:=?-]*[a-zA-Z0-9][a-zA-Z0-9'()+_,./:=?-]*(?:--)?[ \t]*$)</string>
+							<key>patterns</key>
+							<array>
+								<dict>
+									<key>include</key>
+									<string>source.json</string>
 								</dict>
 							</array>
 						</dict>
@@ -2155,7 +2677,7 @@
 			<array>
 				<dict>
 					<key>begin</key>
-					<string>^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/(?:watch-)?html)|(text/(?:watch-)?html))\b</string>
+					<string>^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/(?:x-amp-)?html)|(text/(?:x-amp-)?html))\b</string>
 					<key>beginCaptures</key>
 					<dict>
 						<key>1</key>
@@ -2268,6 +2790,61 @@
 					</array>
 				</dict>
 				<dict>
+					<key>begin</key>
+					<string>^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)(?:text|application)/(?:[\w.+-]+\+)?json)|((?:text|application)/(?:[\w.+-]+\+)?json))\b</string>
+					<key>beginCaptures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml punctuation.separator.mapping.key-value.eml</string>
+						</dict>
+						<key>3</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml</string>
+						</dict>
+						<key>4</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml</string>
+						</dict>
+					</dict>
+					<key>end</key>
+					<string>^(?=--['()+_,./:=?-]*[a-zA-Z0-9][a-zA-Z0-9'()+_,./:=?-]*(?:--)?[ \t]*$)</string>
+					<key>patterns</key>
+					<array>
+						<dict>
+							<key>include</key>
+							<string>#content-type-header-rest</string>
+						</dict>
+						<dict>
+							<key>begin</key>
+							<string>^[ \t]*\n</string>
+							<key>contentName</key>
+							<string>meta.region.body.email source.json</string>
+							<key>end</key>
+							<string>^(?=--['()+_,./:=?-]*[a-zA-Z0-9][a-zA-Z0-9'()+_,./:=?-]*(?:--)?[ \t]*$)</string>
+							<key>patterns</key>
+							<array>
+								<dict>
+									<key>include</key>
+									<string>source.json</string>
+								</dict>
+							</array>
+						</dict>
+						<dict>
+							<key>include</key>
+							<string>#headers</string>
+						</dict>
+					</array>
+				</dict>
+				<dict>
 					<key>include</key>
 					<string>#content-type-symbol-header</string>
 				</dict>
@@ -2305,10 +2882,27 @@
 			<key>patterns</key>
 			<array>
 				<dict>
-					<key>match</key>
-					<string>^&gt;{1,8}</string>
+					<key>begin</key>
+					<string>^(?:&gt;[ \t]*){1,8}</string>
+					<key>beginCaptures</key>
+					<dict>
+						<key>0</key>
+						<dict>
+							<key>name</key>
+							<string>punctuation.definition.comment.eml</string>
+						</dict>
+					</dict>
+					<key>end</key>
+					<string>$</string>
 					<key>name</key>
-					<string>punctuation.section.block.begin.eml</string>
+					<string>markup.quote.eml comment.line.quote.eml</string>
+					<key>patterns</key>
+					<array>
+						<dict>
+							<key>include</key>
+							<string>#common</string>
+						</dict>
+					</array>
 				</dict>
 			</array>
 		</dict>
@@ -2587,7 +3181,7 @@
 						</dict>
 					</dict>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -2610,7 +3204,7 @@
 					<key>contentName</key>
 					<string>meta.region.body.email</string>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -2651,7 +3245,7 @@
 						</dict>
 					</dict>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -2691,7 +3285,7 @@
 						</dict>
 					</dict>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -2731,7 +3325,7 @@
 						</dict>
 					</dict>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -2744,7 +3338,7 @@
 							<key>contentName</key>
 							<string>meta.region.body.email</string>
 							<key>end</key>
-							<string>(?=not)possible</string>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 							<key>patterns</key>
 							<array>
 								<dict>
@@ -2786,7 +3380,7 @@
 						</dict>
 					</dict>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -2799,7 +3393,7 @@
 							<key>contentName</key>
 							<string>meta.region.body.email</string>
 							<key>end</key>
-							<string>(?=not)possible</string>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 							<key>patterns</key>
 							<array>
 								<dict>
@@ -2841,7 +3435,7 @@
 						</dict>
 					</dict>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -2854,7 +3448,7 @@
 							<key>contentName</key>
 							<string>meta.region.body.email</string>
 							<key>end</key>
-							<string>(?=not)possible</string>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 							<key>patterns</key>
 							<array>
 								<dict>
@@ -2871,7 +3465,7 @@
 				</dict>
 				<dict>
 					<key>begin</key>
-					<string>^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/x-(?:diff|patch))|(text/x-(?:diff|patch)))\b</string>
+					<string>^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)(?:text/x-(?:diff|patch)|application/x-patch))|((?:text/x-(?:diff|patch)|application/x-patch)))\b</string>
 					<key>beginCaptures</key>
 					<dict>
 						<key>1</key>
@@ -2896,7 +3490,7 @@
 						</dict>
 					</dict>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -2909,7 +3503,7 @@
 							<key>contentName</key>
 							<string>meta.region.body.email source.diff</string>
 							<key>end</key>
-							<string>(?=not)possible</string>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 							<key>patterns</key>
 							<array>
 								<dict>
@@ -2926,7 +3520,7 @@
 				</dict>
 				<dict>
 					<key>begin</key>
-					<string>^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/(?:watch-)?html)|(text/(?:watch-)?html))\b</string>
+					<string>^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/(?:x-amp-)?html)|(text/(?:x-amp-)?html))\b</string>
 					<key>beginCaptures</key>
 					<dict>
 						<key>1</key>
@@ -2951,7 +3545,7 @@
 						</dict>
 					</dict>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -2980,7 +3574,7 @@
 								</dict>
 							</dict>
 							<key>end</key>
-							<string>(?=not)possible</string>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 							<key>patterns</key>
 							<array>
 								<dict>
@@ -3015,7 +3609,7 @@
 								</dict>
 							</dict>
 							<key>end</key>
-							<string>(?=not)possible</string>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 							<key>patterns</key>
 							<array>
 								<dict>
@@ -3028,7 +3622,7 @@
 									<key>contentName</key>
 									<string>meta.region.body.email text.html.basic</string>
 									<key>end</key>
-									<string>(?=not)possible</string>
+									<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 									<key>patterns</key>
 									<array>
 										<dict>
@@ -3053,7 +3647,7 @@
 							<key>contentName</key>
 							<string>meta.region.body.email text.html.basic</string>
 							<key>end</key>
-							<string>(?=not)possible</string>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 							<key>patterns</key>
 							<array>
 								<dict>
@@ -3095,7 +3689,7 @@
 						</dict>
 					</dict>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -3108,12 +3702,102 @@
 							<key>contentName</key>
 							<string>meta.region.body.email text.xml</string>
 							<key>end</key>
-							<string>(?=not)possible</string>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 							<key>patterns</key>
 							<array>
 								<dict>
 									<key>include</key>
 									<string>text.xml</string>
+								</dict>
+							</array>
+						</dict>
+						<dict>
+							<key>include</key>
+							<string>#headers</string>
+						</dict>
+					</array>
+				</dict>
+				<dict>
+					<key>begin</key>
+					<string>^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)(?:text|application)/(?:[\w.+-]+\+)?json)|((?:text|application)/(?:[\w.+-]+\+)?json))\b</string>
+					<key>beginCaptures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml punctuation.separator.mapping.key-value.eml</string>
+						</dict>
+						<key>3</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml</string>
+						</dict>
+						<key>4</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml</string>
+						</dict>
+					</dict>
+					<key>end</key>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
+					<key>patterns</key>
+					<array>
+						<dict>
+							<key>include</key>
+							<string>#content-type-header-rest</string>
+						</dict>
+						<dict>
+							<key>begin</key>
+							<string>^((?i:Content-Transfer-Encoding))(:)[ \t]*(base64)\b</string>
+							<key>beginCaptures</key>
+							<dict>
+								<key>1</key>
+								<dict>
+									<key>name</key>
+									<string>meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml</string>
+								</dict>
+								<key>2</key>
+								<dict>
+									<key>name</key>
+									<string>meta.block.header.eml punctuation.separator.mapping.key-value.eml</string>
+								</dict>
+								<key>3</key>
+								<dict>
+									<key>name</key>
+									<string>meta.block.header.eml constant.language.eml</string>
+								</dict>
+							</dict>
+							<key>end</key>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
+							<key>patterns</key>
+							<array>
+								<dict>
+									<key>include</key>
+									<string>#header-value-rest</string>
+								</dict>
+								<dict>
+									<key>include</key>
+									<string>#root-base64-headers-and-body</string>
+								</dict>
+							</array>
+						</dict>
+						<dict>
+							<key>begin</key>
+							<string>^[ \t]*\n</string>
+							<key>contentName</key>
+							<string>meta.region.body.email source.json</string>
+							<key>end</key>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
+							<key>patterns</key>
+							<array>
+								<dict>
+									<key>include</key>
+									<string>source.json</string>
 								</dict>
 							</array>
 						</dict>
@@ -3150,7 +3834,7 @@
 						</dict>
 					</dict>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -3179,7 +3863,7 @@
 								</dict>
 							</dict>
 							<key>end</key>
-							<string>(?=not)possible</string>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 							<key>patterns</key>
 							<array>
 								<dict>
@@ -3214,7 +3898,7 @@
 								</dict>
 							</dict>
 							<key>end</key>
-							<string>(?=not)possible</string>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 							<key>patterns</key>
 							<array>
 								<dict>
@@ -3233,7 +3917,7 @@
 							<key>contentName</key>
 							<string>meta.region.body.email</string>
 							<key>end</key>
-							<string>(?=not)possible</string>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 							<key>patterns</key>
 							<array>
 								<dict>
@@ -3270,7 +3954,7 @@
 						</dict>
 					</dict>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -3305,7 +3989,7 @@
 						</dict>
 					</dict>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -3324,7 +4008,7 @@
 					<key>contentName</key>
 					<string>meta.region.body.email</string>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -3339,7 +4023,7 @@
 								</dict>
 							</dict>
 							<key>end</key>
-							<string>(?=not)possible</string>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 							<key>patterns</key>
 							<array>
 								<dict>
@@ -3366,7 +4050,7 @@
 					<key>contentName</key>
 					<string>meta.region.body.email</string>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -3389,7 +4073,7 @@
 					<key>begin</key>
 					<string>^[ \t]*\n</string>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -3421,7 +4105,7 @@
 							<key>contentName</key>
 							<string>meta.block.body.eml</string>
 							<key>end</key>
-							<string>(?=not)possible</string>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 							<key>patterns</key>
 							<array>
 								<dict>
@@ -3500,7 +4184,7 @@
 			<array>
 				<dict>
 					<key>begin</key>
-					<string>^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/(?:watch-)?html)|(text/(?:watch-)?html))\b</string>
+					<string>^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/(?:x-amp-)?html)|(text/(?:x-amp-)?html))\b</string>
 					<key>beginCaptures</key>
 					<dict>
 						<key>1</key>
@@ -3525,7 +4209,7 @@
 						</dict>
 					</dict>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -3538,7 +4222,7 @@
 							<key>contentName</key>
 							<string>meta.region.body.email text.html.basic</string>
 							<key>end</key>
-							<string>(?=not)possible</string>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 							<key>patterns</key>
 							<array>
 								<dict>
@@ -3584,7 +4268,7 @@
 						</dict>
 					</dict>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>
@@ -3597,12 +4281,67 @@
 							<key>contentName</key>
 							<string>meta.region.body.email text.xml</string>
 							<key>end</key>
-							<string>(?=not)possible</string>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 							<key>patterns</key>
 							<array>
 								<dict>
 									<key>include</key>
 									<string>text.xml</string>
+								</dict>
+							</array>
+						</dict>
+						<dict>
+							<key>include</key>
+							<string>#headers</string>
+						</dict>
+					</array>
+				</dict>
+				<dict>
+					<key>begin</key>
+					<string>^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)(?:text|application)/(?:[\w.+-]+\+)?json)|((?:text|application)/(?:[\w.+-]+\+)?json))\b</string>
+					<key>beginCaptures</key>
+					<dict>
+						<key>1</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml</string>
+						</dict>
+						<key>2</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml punctuation.separator.mapping.key-value.eml</string>
+						</dict>
+						<key>3</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml</string>
+						</dict>
+						<key>4</key>
+						<dict>
+							<key>name</key>
+							<string>meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml</string>
+						</dict>
+					</dict>
+					<key>end</key>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
+					<key>patterns</key>
+					<array>
+						<dict>
+							<key>include</key>
+							<string>#content-type-header-rest</string>
+						</dict>
+						<dict>
+							<key>begin</key>
+							<string>^[ \t]*\n</string>
+							<key>contentName</key>
+							<string>meta.region.body.email source.json</string>
+							<key>end</key>
+							<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
+							<key>patterns</key>
+							<array>
+								<dict>
+									<key>include</key>
+									<string>source.json</string>
 								</dict>
 							</array>
 						</dict>
@@ -3622,7 +4361,7 @@
 					<key>contentName</key>
 					<string>meta.region.body.email</string>
 					<key>end</key>
-					<string>(?=not)possible</string>
+					<string>^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)</string>
 					<key>patterns</key>
 					<array>
 						<dict>

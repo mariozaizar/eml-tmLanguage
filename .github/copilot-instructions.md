@@ -4,8 +4,6 @@ These instructions guide GitHub Copilot (Workspace, IDE chat, code completion, a
 
 For complete operational details, verification commands, and architectural constraints, refer to [AGENTS.md](../AGENTS.md).
 
----
-
 ## Key Conventions
 
 1. **Scope Naming**:

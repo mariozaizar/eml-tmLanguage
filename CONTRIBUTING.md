@@ -2,8 +2,6 @@
 
 Thank you for considering contributing to `eml-tmLanguage` (`email.tmBundle`)!
 
----
-
 ## Development Setup
 
 To symlink the package for local development in **Sublime Text 3** (and **TextMate 2** on macOS):
@@ -27,8 +25,6 @@ Or link manually:
   ln -s "$PWD/email.tmBundle" "$HOME/Library/Application Support/TextMate/Bundles/email.tmBundle"
   ```
 
----
-
 ## Editing & Compiling the Grammar
 
 - **YAML source**: `email.tmBundle/Syntaxes/email.YAML-tmLanguage`
@@ -45,8 +41,6 @@ Verify sync without modifying files (enforced in CI):
 python3 scripts/build_grammar.py --check
 ```
 
----
-
 ## Testing & Verifying Changes
 
 ### 1. Automated Unit Tests & Python 3.3 Checks
@@ -60,12 +54,10 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 - GitHub Actions runs the entire suite automatically against **Sublime Text 3 (Build 3211)**.
 
 ### 3. Visual Verification & Scope Inspection
-Open sample emails in [tests/fixtures/](tests/fixtures/) in **Sublime Text 3** and **TextMate 2**. To inspect the scope under your cursor:
+Open sample emails in [tests/fixtures/emails/](tests/fixtures/emails/) (synced from [`mariozaizar/emails`](https://github.com/mariozaizar/emails) releases via `.github/workflows/sync-fixtures.yml` or `./scripts/sync_fixtures.sh`) in **Sublime Text 3** and **TextMate 2**. To inspect the scope under your cursor:
 - **Sublime Text 3 (macOS)**: <kbd>Cmd</kbd> + <kbd>Option</kbd> + <kbd>P</kbd>
 - **Sublime Text 3 (Windows / Linux)**: <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>
 - **TextMate 2 (macOS)**: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>
-
----
 
 ## Guidelines & Best Practices
 
@@ -74,14 +66,10 @@ Open sample emails in [tests/fixtures/](tests/fixtures/) in **Sublime Text 3** a
 - **Python 3.3 Plugin Compatibility**: `email_plugin.py` runs on Sublime Text 3's Python 3.3 host — avoid f-strings, `re.fullmatch`, `b64decode(..., validate=True)`, or zero-argument `datetime.astimezone()`.
 - **Regular Expressions**: Avoid unbounded quantifier nesting (`(a+)+`) or ambiguous overlapping branches to prevent catastrophic backtracking (ReDoS).
 
----
-
 ## Code of Conduct & Security
 
 - This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md).
 - Please do not open public issues for security vulnerabilities — see [SECURITY.md](SECURITY.md) for confidential disclosure.
-
----
 
 ## Submitting Pull Requests
 
@@ -90,8 +78,6 @@ Open sample emails in [tests/fixtures/](tests/fixtures/) in **Sublime Text 3** a
 3. Attach **before / after screenshots** illustrating any visual changes in highlighting.
 4. Fill out the checklist in the [Pull Request Template](.github/PULL_REQUEST_TEMPLATE.md).
 5. External contributors do not need to edit `CHANGELOG.md`; maintainers curate releases following merge (see [RELEASE.md](RELEASE.md)).
-
----
 
 ## References
 
