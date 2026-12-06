@@ -75,7 +75,12 @@ jobs:
           if [ "$SKIP" != "true" ]; then
             # Validate Semantic Versioning (X.Y.Z or X.Y.Z-rc1)
             if ! [[ "$CLEAN_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-              echo "::error::Invalid version format: $CLEAN_VERSION. Expected SemVer format (e.g., 0.2.1)."
+              echo "::error::Invalid version format: $CLEAN_VERSION. Expected SemVer format (e.g., 0.2.4)."
+              exit 1
+            fi
+            # Enforce < v0.3.0 ceiling (0.2.x only due to ST4 Package Control routing)
+            if ! [[ "$CLEAN_VERSION" =~ ^0\.2\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+              echo "::error::Version $CLEAN_VERSION is not allowed. eml-tmLanguage must stay < v0.3.0 (0.2.x line only)."
               exit 1
             fi
           fi

@@ -12,7 +12,7 @@ We must be able to understand the design of your change from this description. I
 - [ ] Updated or added syntax test assertions in `tests/syntax_test_*.eml` (if modifying syntax rules)
 - [ ] Ran `python3 -m py_compile email_plugin.py` and `python3 -m unittest discover -s tests -p "test_*.py" -v` (preserving Sublime Text 3 Python 3.3 compatibility)
 - [ ] Verified scope names follow the [Sublime Text Scope Naming Guidelines](https://www.sublimetext.com/docs/scope_naming.html) / [TextMate Language Grammar Naming Conventions](https://macromates.com/manual/en/language_grammars#naming_conventions)
-- [ ] Checked visual rendering in Sublime Text 3 and/or TextMate 2 with `tests/fixtures/`
+- [ ] Checked visual rendering in Sublime Text 3 and/or TextMate 2 with `tests/fixtures/emails/`
 
 ### Benefits
 
@@ -29,4 +29,4 @@ We must be able to understand the design of your change from this description. I
 
 <!-- Enter any applicable Issues & external references here -->
 
-* LINKS:
+-

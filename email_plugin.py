@@ -34,6 +34,39 @@ def _to_local_datetime(dt):
         return dt.astimezone(timezone(offset))
 
 
+def format_relative_time(dt, now=None):
+    """Return a concise relative time string like '6 days ago' or 'in 2 hours'."""
+    if now is None:
+        now = datetime.now(timezone.utc)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+
+    delta_seconds = int((now - dt).total_seconds())
+    in_future = delta_seconds < 0
+    seconds = abs(delta_seconds)
+
+    if seconds < 60:
+        return 'just now'
+
+    units = (
+        (365 * 86400, 'year'),
+        (30 * 86400, 'month'),
+        (86400, 'day'),
+        (3600, 'hour'),
+        (60, 'minute'),
+    )
+    for unit_seconds, label in units:
+        if seconds >= unit_seconds:
+            count = seconds // unit_seconds
+            plural = '' if count == 1 else 's'
+            if in_future:
+                return 'in {} {}{}'.format(count, label, plural)
+            return '{} {}{} ago'.format(count, label, plural)
+    return 'just now'
+
+
 def decode_encoded_words(text: str) -> str:
     """Decode RFC 2047 encoded words within a string to Unicode.
 
@@ -44,11 +77,12 @@ def decode_encoded_words(text: str) -> str:
         return text
 
     try:
-        decoded_pairs = decode_header(text)
+        unfolded = re.sub(r'\r?\n[ \t]+', ' ', text)
+        decoded_pairs = decode_header(unfolded)
         parts = []
         for content, charset in decoded_pairs:
             if isinstance(content, bytes):
-                encoding = charset or 'utf-8'
+                encoding = (charset or 'utf-8').split('*', 1)[0]
                 try:
                     parts.append(content.decode(encoding, errors='replace'))
                 except (LookupError, UnicodeDecodeError):
@@ -740,6 +774,7 @@ class EmailExportBase64Command(EmailExportAttachmentCommand):
 class EmailViewListener(sublime_plugin.ViewEventListener):
 
     SYNTAXES = ('email.tmlanguage', 'email.sublime-syntax')
+    INLINE_IMAGE_MIMES = ('image/png', 'image/jpeg', 'image/gif')
 
     @classmethod
     def is_applicable(cls, settings):
@@ -770,18 +805,26 @@ class EmailViewListener(sublime_plugin.ViewEventListener):
     def hover_base64(self, point):
         is_image = self.view.match_selector(point, 'meta.block.base64.image')
 
-        expression_region = self._pt2rgn_by_scope(point, 'meta.block.base64')
+        if self.view.match_selector(point, 'meta.block.header.eml'):
+            expression_region = self._pt2rgn_by_scope(point, 'meta.block.base64')
+        else:
+            expression_region = extract_base64_region(
+                self.view, _make_region(point, point)
+            )
         base64_text = self.view.substr(expression_region)
 
         if is_image:
             raw_bytes = decode_base64_to_bytes(base64_text)
             headers = get_mime_part_headers(self.view, point)
             mime_type = detect_image_mime(raw_bytes, headers)
-            clean_b64 = re.sub(r'\s+', '', base64_text)
-            hover_text = '<img src="data:{};base64, {}" />'.format(mime_type, clean_b64)
+            if mime_type in self.INLINE_IMAGE_MIMES:
+                clean_b64 = re.sub(r'\s+', '', base64_text)
+                hover_text = '<img src="data:{};base64,{}" />'.format(mime_type, clean_b64)
+            else:
+                hover_text = '{} preview is unsupported'.format(html.escape(mime_type))
         else:
             try:
-                hover_text = b64decode(str.encode(base64_text)).decode()
+                hover_text = decode_base64(base64_text)
                 hover_lines = html.escape(hover_text).split('\n')[:50]
                 hover_text = '\n'.join(self.format_hover_line(line)
                                        for line in hover_lines)
@@ -796,22 +839,60 @@ class EmailViewListener(sublime_plugin.ViewEventListener):
     def hover_datetime(self, point):
         expression_region = self._pt2rgn_by_scope(
             point, 'constant.numeric.date-time')
-        date_str = re.sub(r'\s=?\s*', ' ', self.view.substr(expression_region))
+        date_str = re.sub(r'\s=?\s*', ' ', self.view.substr(expression_region)).strip()
+        date = None
         try:
             date = parsedate_to_datetime(date_str)
         except Exception:
+            for fmt in ('%a %b %d %H:%M:%S %Y', '%a %b %d %H:%M:%S %Z %Y'):
+                try:
+                    date = datetime.strptime(date_str, fmt)
+                    break
+                except Exception:
+                    pass
+        if date is None:
             return 'Could not parse date'
-        return '''
-            <b style="color: var(--bluish);">Local Time</b>
-            <div>{local:%c}</div>
-            <div>{local}</div>
-            <b style="color: var(--bluish);">UTC Time</b>
-            <div>{utc:%c}</div>
-            <div>{utc}</div>
-        '''.format(
-            local=_to_local_datetime(date),
-            utc=date.astimezone(timezone.utc),
-        )
+        if date.tzinfo is None:
+            date = date.replace(tzinfo=timezone.utc)
+        local_dt = _to_local_datetime(date)
+        utc_dt = date.astimezone(timezone.utc)
+        relative = format_relative_time(utc_dt)
+        return (
+            '<div><b style="color: var(--bluish);">Local</b> {local:%b %d, %Y %I:%M %p} ({rel})</div>'
+            '<div><b style="color: var(--bluish);">UTC</b> {utc:%b %d, %Y %I:%M %p}</div>'
+        ).format(local=local_dt, utc=utc_dt, rel=relative)
+
+    def hover_encoded_word(self, point):
+        line = self.view.line(point)
+        start_line = line
+        while start_line.a > 0 and re.match(r'^[ \t]+\S', self.view.substr(start_line)):
+            prev_line = self.view.line(start_line.a - 1)
+            if not self.view.substr(prev_line).strip():
+                break
+            start_line = prev_line
+
+        end_line = line
+        max_pt = self.view.size()
+        while end_line.b < max_pt:
+            next_line = self.view.line(end_line.b + 1)
+            if re.match(r'^[ \t]+\S', self.view.substr(next_line)):
+                end_line = next_line
+            else:
+                break
+
+        raw_header = self.view.substr(_make_region(start_line.a, end_line.b))
+        colon_idx = raw_header.find(':')
+        if colon_idx != -1 and re.match(r'^[A-Za-z0-9-]+$', raw_header[:colon_idx]):
+            raw_value = raw_header[colon_idx + 1:].strip()
+        else:
+            raw_value = raw_header.strip()
+
+        decoded = decode_encoded_words(raw_value)
+        return (
+            '<div id="render-encoded-word">'
+            '{}'
+            '</div>'
+        ).format(html.escape(decoded))
 
     def format_hover_line(self, text):
         text = text.replace('  ', ' &nbsp;').replace('\t', '&nbsp;' * 4)
@@ -819,17 +900,18 @@ class EmailViewListener(sublime_plugin.ViewEventListener):
 
     def on_hover(self, point, hover_zone):
 
-        hover_scopes = {
-            'meta.block.base64': self.hover_base64,
-            'constant.numeric.date-time': self.hover_datetime,
-        }
+        hover_scopes = (
+            ('meta.encoded-word', self.hover_encoded_word),
+            ('meta.block.base64', self.hover_base64),
+            ('constant.numeric.date-time', self.hover_datetime),
+        )
 
         if ((hover_zone != sublime.HOVER_TEXT or not self.view.match_selector(
-                point, ','.join(k for k in hover_scopes)))):
+                point, ','.join(k for k, _ in hover_scopes)))):
             return
 
         # Run the function for the first matching scope
-        for scope, method in hover_scopes.items():
+        for scope, method in hover_scopes:
             if self.view.match_selector(point, scope):
                 hover_text = method(point)
                 break

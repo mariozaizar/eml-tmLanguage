@@ -18,11 +18,15 @@
 *.editorconfig text eol=lf
 *.gitattributes text eol=lf
 
-# Email message fixtures
+# Email syntax test files
 *.eml text eol=lf
 *.msg text eol=lf
 *.mbx text eol=lf
+*.mbox text eol=lf
 *.mboxz text eol=lf
+
+# Preserve exact raw bytes (including RFC 5322 CRLF) in synced email fixtures
+tests/fixtures/emails/** -text
 
 # Binary image assets
 *.png binary

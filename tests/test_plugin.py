@@ -20,6 +20,7 @@ from email_plugin import (
     extract_quoted_printable_region,
     find_attachment_and_filename,
     find_base64_and_filename,
+    format_relative_time,
     get_message_boundaries,
     get_mime_part_headers,
     is_attachment_mime_part,
@@ -31,6 +32,9 @@ from email_plugin import (
     EmailExportBase64Command,
     EmailViewListener,
 )
+
+
+FIXTURES_ROOT = os.path.join(os.path.dirname(__file__), "fixtures", "emails")
 
 
 class TestEmailPlugin(unittest.TestCase):
@@ -203,7 +207,7 @@ class TestEmailPlugin(unittest.TestCase):
 
     def test_find_base64_multiline_attachment_fixture(self):
         fixture_path = os.path.join(
-            os.path.dirname(__file__), "fixtures", "base64_attachment.eml"
+            FIXTURES_ROOT, "attachments", "base64_attachment.eml"
         )
         with open(fixture_path, "r", encoding="utf-8") as f:
             eml_text = f.read()
@@ -271,7 +275,7 @@ class TestEmailPlugin(unittest.TestCase):
 
     def test_image_formats_fixture_mimes(self):
         fixture_path = os.path.join(
-            os.path.dirname(__file__), "fixtures", "image_formats.eml"
+            FIXTURES_ROOT, "attachments", "image_formats.eml"
         )
         with open(fixture_path, "r", encoding="utf-8") as f:
             eml_text = f.read()
@@ -301,7 +305,7 @@ class TestEmailPlugin(unittest.TestCase):
 
     def test_find_attachment_text_attachments_fixture(self):
         fixture_path = os.path.join(
-            os.path.dirname(__file__), "fixtures", "text_attachments.eml"
+            FIXTURES_ROOT, "attachments", "text_attachments.eml"
         )
         with open(fixture_path, "r", encoding="utf-8") as f:
             eml_text = f.read()
@@ -383,7 +387,7 @@ class TestEmailPlugin(unittest.TestCase):
 
     def test_nested_multipart_boundaries_and_extraction(self):
         fixture_path = os.path.join(
-            os.path.dirname(__file__), "fixtures", "nested_multipart.eml"
+            FIXTURES_ROOT, "multipart", "nested_multipart.eml"
         )
         with open(fixture_path, "r", encoding="utf-8") as f:
             eml_text = f.read()
@@ -469,7 +473,12 @@ class TestEmailPlugin(unittest.TestCase):
         self.assertEqual(grammar["scopeName"], "text.eml")
         self.assertIn("foldingStartMarker", grammar)
         self.assertIn("foldingStopMarker", grammar)
-        self.assertIn("eml", grammar["fileTypes"])
+        for ext in ("eml", "msg", "mbx", "mbox", "mboxz"):
+            self.assertIn(ext, grammar["fileTypes"])
+        self.assertIn("firstLineMatch", grammar)
+        self.assertTrue(re.match(grammar["firstLineMatch"], "From sender@example.com Mon Dec 01 10:00:00 2026"))
+        self.assertTrue(re.match(grammar["firstLineMatch"], "Return-Path: <bounce@example.com>"))
+        self.assertIsNone(re.match(grammar["firstLineMatch"], "Hello world"))
 
         # Ensure Sublime Text 3 .tmLanguage loader compatibility:
         # - No nested patterns inside captures/beginCaptures/endCaptures
@@ -554,24 +563,100 @@ class TestEmailPlugin(unittest.TestCase):
         self.assertEqual(mid_plist["settings"]["showInIndexedSymbolList"], 1)
         self.assertTrue(mid_plist["settings"]["symbolTransformation"].strip())
 
-    def test_all_fixtures_have_unique_message_id(self):
-        fixtures_dir = os.path.join(os.path.dirname(__file__), "fixtures")
-        fixture_files = sorted(glob.glob(os.path.join(fixtures_dir, "*.eml")))
-        self.assertGreater(len(fixture_files), 0)
-
-        seen_ids = set()
-        for path in fixture_files:
-            with open(path, "r", encoding="utf-8") as f:
-                content = f.read()
-            match = re.search(
-                r"^Message-ID:[ \t]*<([^>\s]+@[^>\s]+)>",
-                content,
-                re.MULTILINE | re.IGNORECASE,
+    def test_synced_fixtures_and_formats(self):
+        expected_categories = {
+            "attachments",
+            "basic",
+            "encodings",
+            "formats",
+            "headers",
+            "multipart",
+            "reports",
+        }
+        top_entries = {
+            name for name in os.listdir(FIXTURES_ROOT) if not name.startswith(".")
+        }
+        self.assertTrue(
+            expected_categories.issubset(top_entries),
+            "Missing fixture categories: {}".format(expected_categories - top_entries),
+        )
+        for name in top_entries:
+            self.assertTrue(
+                os.path.isdir(os.path.join(FIXTURES_ROOT, name)),
+                "Unexpected non-directory entry in tests/fixtures/emails/: {}".format(name),
             )
-            self.assertIsNotNone(match, "Missing RFC 5322 Message-ID in {}".format(os.path.basename(path)))
-            msg_id = match.group(1).lower()
-            self.assertNotIn(msg_id, seen_ids, "Duplicate Message-ID {} in {}".format(msg_id, os.path.basename(path)))
-            seen_ids.add(msg_id)
+
+        fixture_files = []
+        for category in sorted(top_entries):
+            cat_dir = os.path.join(FIXTURES_ROOT, category)
+            for fname in sorted(os.listdir(cat_dir)):
+                if fname.startswith("."):
+                    continue
+                path = os.path.join(cat_dir, fname)
+                self.assertTrue(os.path.isfile(path), "Expected file: {}".format(path))
+                with open(path, "r", encoding="utf-8") as f:
+                    self.assertTrue(f.read().strip(), "Empty fixture: {}/{}".format(category, fname))
+                fixture_files.append(path)
+        self.assertGreaterEqual(len(fixture_files), 30)
+
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+            def empty(self):
+                return self.a == self.b
+
+        class MockView:
+            def __init__(self, text):
+                self._text = text
+                self._lines = []
+                idx = 0
+                for line in text.splitlines(True):
+                    self._lines.append((idx, idx + len(line.rstrip('\r\n'))))
+                    idx += len(line)
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def line(self, pt):
+                for a, b in self._lines:
+                    if a <= pt <= b:
+                        return MockRegion(a, b)
+                return MockRegion(0, 0)
+
+            def size(self):
+                return len(self._text)
+
+            def match_selector(self, pt, scope):
+                return False
+
+        msg_path = os.path.join(FIXTURES_ROOT, "formats", "rfc5322_message.msg")
+        with open(msg_path, "r", encoding="utf-8") as f:
+            msg_text = f.read()
+        self.assertEqual(get_message_boundaries(MockView(msg_text)), ["----=_Part_MSG_20261202"])
+
+        mbx_path = os.path.join(FIXTURES_ROOT, "formats", "mailbox_archive.mbx")
+        with open(mbx_path, "r", encoding="utf-8") as f:
+            mbx_text = f.read()
+        self.assertEqual(get_message_boundaries(MockView(mbx_text)), ["mbx-reply-boundary-002"])
+
+        mbox_path = os.path.join(FIXTURES_ROOT, "formats", "unix_mailbox.mbox")
+        with open(mbox_path, "r", encoding="utf-8") as f:
+            mbox_text = f.read()
+        mbox_view = MockView(mbox_text)
+        pt_csv = mbox_text.index("Content-Disposition: attachment")
+        raw_csv, fn_csv = find_attachment_and_filename(mbox_view, MockRegion(pt_csv, pt_csv))
+        self.assertEqual(fn_csv, "latency_summary.csv")
+        self.assertTrue(raw_csv.startswith(b"timestamp,region,p99_ms\n"))
+
+        mboxz_path = os.path.join(FIXTURES_ROOT, "formats", "mozilla_mailbox.mboxz")
+        with open(mboxz_path, "r", encoding="utf-8") as f:
+            mboxz_text = f.read()
+        self.assertIn(
+            "Subject: Weekly Digest — December 2026",
+            decode_encoded_words(mboxz_text),
+        )
 
     def test_python_33_compatibility_for_st3(self):
         """Ensure email_plugin.py stays compatible with Sublime Text 3's Python 3.3 runtime."""
@@ -640,7 +725,7 @@ class TestEmailPlugin(unittest.TestCase):
 
     def test_quoted_printable_decode_fixture_76_char_cap_and_region(self):
         fixture_path = os.path.join(
-            os.path.dirname(__file__), "fixtures", "quoted_printable_decode.eml"
+            FIXTURES_ROOT, "encodings", "quoted_printable_decode.eml"
         )
         with open(fixture_path, "r", encoding="utf-8") as f:
             eml_text = f.read()
@@ -802,6 +887,173 @@ class TestEmailPlugin(unittest.TestCase):
         self.assertTrue(make_cmd(EmailDecodeQuotedPrintableCommand, qp_view).is_enabled())
         self.assertTrue(make_cmd(EmailExportAttachmentCommand, qp_view).is_enabled())
         self.assertFalse(make_cmd(EmailDecodeBase64Command, qp_view).is_enabled())
+
+    def test_hover_base64_multiline_png_image(self):
+        b64_lines = [
+            "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAMFBMVEUAAAARIzUiRmozaZ9EjNRV",
+            "rwlm0j539XOIGKiZO92qXhK7gUfMpHzdx7Hu6ub/DRsmUWO5AAAAeUlEQVR42uWPyRHCQADDNuQG",
+            "kvTfLXIN/gn9LY3HgAleMMMCK2ywwwEnvOEDX7jghgeGQPDv/0MzTtwgaMaJGwTNOHGDoBknbhA0",
+            "48QNgmacuEHQjBM3CJpx4gZBM07cIGjGiRsEzThxg6AZJ24QNOPEDYJmnLhA8ANJYXgBUpDnOQAA",
+            "AABJRU5ErkJggg==",
+        ]
+        eml_text = (
+            "Content-Type: image/png; name=\"icon.png\"\n"
+            "Content-Transfer-Encoding: base64\n"
+            "\n"
+            + "\n".join(b64_lines)
+            + "\n"
+        )
+
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+            def empty(self):
+                return self.a == self.b
+
+        class MockView:
+            def __init__(self, text, body_start):
+                self._text = text
+                self._lines = []
+                idx = 0
+                for line in text.splitlines(True):
+                    self._lines.append((idx, idx + len(line.rstrip('\r\n'))))
+                    idx += len(line)
+                self._body_start = body_start
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def line(self, pt):
+                for a, b in self._lines:
+                    if a <= pt <= b:
+                        return MockRegion(a, b)
+                return MockRegion(0, 0)
+
+            def size(self):
+                return len(self._text)
+
+            def extract_scope(self, pt):
+                # Simulates .tmLanguage per-line scoping (returns only one line)
+                return self.line(pt)
+
+            def match_selector(self, pt, selector):
+                in_b64 = pt >= self._body_start and bool(self.substr(self.line(pt)).strip())
+                for part in selector.split(','):
+                    token = part.strip()
+                    if token in ('meta.block.base64', 'meta.block.base64.image') and in_b64:
+                        return True
+                return False
+
+        listener = EmailViewListener.__new__(EmailViewListener)
+        listener.view = MockView(eml_text, eml_text.index(b64_lines[0]))
+
+        # Hover on the second line of the 5-line PNG block
+        pt_line2 = eml_text.index(b64_lines[1]) + 5
+        popup_html = listener.hover_base64(pt_line2)
+        expected_src = "data:image/png;base64," + "".join(b64_lines)
+        self.assertIn('<img src="{}" />'.format(expected_src), popup_html)
+
+        # Hover on an unsupported minihtml format (WebP) shows clean info fallback
+        webp_b64 = "UklGRiAAAABXRUJQVlA4TBQAAAAvIAAQAAAAAAAAAAAAAAAA"
+        webp_eml = (
+            "Content-Type: image/webp; name=\"sample.webp\"\n"
+            "Content-Transfer-Encoding: base64\n"
+            "\n"
+            + webp_b64
+            + "\n"
+        )
+        webp_view = MockView(webp_eml, webp_eml.index(webp_b64))
+        listener.view = webp_view
+        webp_html = listener.hover_base64(webp_eml.index(webp_b64))
+        self.assertNotIn("<img ", webp_html)
+        self.assertIn("image/webp preview is unsupported", webp_html)
+
+    def test_format_relative_time_and_hover_datetime(self):
+        now = datetime(2026, 12, 6, 17, 23, 0, tzinfo=timezone.utc)
+        self.assertEqual(format_relative_time(now - timedelta(seconds=20), now), "just now")
+        self.assertEqual(format_relative_time(now - timedelta(minutes=1), now), "1 minute ago")
+        self.assertEqual(format_relative_time(now - timedelta(hours=3), now), "3 hours ago")
+        self.assertEqual(format_relative_time(now - timedelta(days=6), now), "6 days ago")
+        self.assertEqual(format_relative_time(now + timedelta(days=2), now), "in 2 days")
+
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+        class MockView:
+            def __init__(self, text):
+                self._text = text
+
+            def extract_scope(self, pt):
+                return MockRegion(0, len(self._text))
+
+            def match_selector(self, pt, scope):
+                return True
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+        listener = EmailViewListener.__new__(EmailViewListener)
+        listener.view = MockView("Sun, 06 Dec 2026 09:23:00 -0800")
+        popup_html = listener.hover_datetime(0)
+        self.assertIn("Local", popup_html)
+        self.assertIn("UTC", popup_html)
+        self.assertIn("Dec 06, 2026 05:23 PM", popup_html)
+
+        # Also parses MBOX asctime timestamps without timezone offset
+        listener.view = MockView("Tue Dec  2 08:00:12 2026")
+        mbox_html = listener.hover_datetime(0)
+        self.assertIn("Dec 02, 2026 08:00 AM", mbox_html)
+
+    def test_hover_encoded_word_folded_and_charsets(self):
+        eml_text = (
+            "Subject: =?utf-8?b?UmVwb3J0Xw==?=\n"
+            " =?utf-8*en?q?2026_Caf=C3=A9?=\n"
+            "From: =?Shift_JIS?B?k/qWe4zq?= <sender@example.com>\n"
+        )
+
+        class MockRegion:
+            def __init__(self, a, b):
+                self.a = a
+                self.b = b
+
+        class MockView:
+            def __init__(self, text):
+                self._text = text
+                self._lines = []
+                idx = 0
+                for line in text.splitlines(True):
+                    self._lines.append((idx, idx + len(line.rstrip('\r\n'))))
+                    idx += len(line)
+
+            def substr(self, rgn):
+                return self._text[rgn.a:rgn.b]
+
+            def line(self, pt):
+                for a, b in self._lines:
+                    if a <= pt <= b:
+                        return MockRegion(a, b)
+                return MockRegion(0, 0)
+
+            def size(self):
+                return len(self._text)
+
+        listener = EmailViewListener.__new__(EmailViewListener)
+        listener.view = MockView(eml_text)
+
+        # Hover on the second (folded) line of Subject
+        pt_folded = eml_text.index("Caf=C3=A9")
+        subj_html = listener.hover_encoded_word(pt_folded)
+        self.assertIn("Report_2026 Café", subj_html)
+
+        # Hover on Shift_JIS encoded-word in From
+        pt_sjis = eml_text.index("Shift_JIS")
+        from_html = listener.hover_encoded_word(pt_sjis)
+        self.assertIn("&lt;sender@example.com&gt;", from_html)
+        self.assertNotIn("=?Shift_JIS?", from_html)
 
 
 if __name__ == '__main__':

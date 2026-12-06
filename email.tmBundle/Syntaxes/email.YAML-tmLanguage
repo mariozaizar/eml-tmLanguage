@@ -5,12 +5,25 @@ fileTypes:
   - eml
   - msg
   - mbx
+  - mbox
   - mboxz
+firstLineMatch: '^(From \S+|(Return-Path|Delivered-To|Received|MIME-Version|Message-ID|From|To|Subject|Date):)'
 foldingStartMarker: ^--['()+_,./:=?-]*[a-zA-Z0-9][a-zA-Z0-9'()+_,./:=?-]*[ \t]*$|\([^)\n]*$
 foldingStopMarker: ^--['()+_,./:=?-]*[a-zA-Z0-9][a-zA-Z0-9'()+_,./:=?-]*--[ \t]*$|^\s*\)
 uuid: f1af3e13-5554-4d31-be65-11ab69f42c01
 
 patterns:
+  # MBOX envelope line (RFC 4155: From <sender> <asctime>)
+  - match: ^(From)[ \t]+(\S+)[ \t]+((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+[ \t0-3]?\d[ \t]+\d{2}:\d{2}:\d{2}(?:[ \t]+[A-Z]{2,5})?[ \t]+\d{4})[ \t]*$
+    name: meta.envelope.mbox.eml
+    captures:
+      '1':
+        name: keyword.other.envelope.eml
+      '2':
+        name: markup.underline.link.email.eml
+      '3':
+        name: constant.numeric.date-time.eml
+
   # Top-level first header (anchors Header Section symbol at line 1)
   - begin: ^((?i:Received))(:)
     beginCaptures:
@@ -18,7 +31,7 @@ patterns:
         name: meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml
       '2':
         name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
-    end: (?=not)possible
+    end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
     patterns:
       - begin: (?!^)(?!$)
         end: ^(?=\S|$)
@@ -35,10 +48,10 @@ patterns:
   - begin: ^(Subject)(:)[ \t]*
     beginCaptures:
       '1':
-        name: meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml
+        name: meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml entity.name.tag.header.eml
       '2':
         name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
-    end: (?=not)possible
+    end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
     patterns:
       - begin: (?!^)(?!$)
         end: ^(?=\S|$)
@@ -55,10 +68,10 @@ patterns:
   - begin: ^((?i:Message-ID))(:)
     beginCaptures:
       '1':
-        name: meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml
+        name: meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml entity.name.tag.header.eml
       '2':
         name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
-    end: (?=not)possible
+    end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
     patterns:
       - begin: (?!^)(?!$)
         end: ^(?=\S|$)
@@ -72,6 +85,46 @@ patterns:
           - include: '#message-id-header-value-items'
       - include: '#root-headers-and-body'
 
+  - begin: ^((?i:In-Reply-To|References))(:)
+    beginCaptures:
+      '1':
+        name: meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml entity.name.tag.header.eml
+      '2':
+        name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
+    end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
+    patterns:
+      - begin: (?!^)(?!$)
+        end: ^(?=\S|$)
+        contentName: meta.block.header.eml meta.mapping.value.header.eml
+        patterns:
+          - include: '#id-reference-header-value-items'
+      - begin: ^(?=[ \t]+\S)
+        end: ^(?=\S|$)
+        contentName: meta.block.header.eml meta.mapping.value.header.eml
+        patterns:
+          - include: '#id-reference-header-value-items'
+      - include: '#root-headers-and-body'
+
+  - begin: ^((?i:Content-ID))(:)
+    beginCaptures:
+      '1':
+        name: meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml
+      '2':
+        name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
+    end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
+    patterns:
+      - begin: (?!^)(?!$)
+        end: ^(?=\S|$)
+        contentName: meta.block.header.eml meta.mapping.value.header.eml
+        patterns:
+          - include: '#id-reference-header-value-items'
+      - begin: ^(?=[ \t]+\S)
+        end: ^(?=\S|$)
+        contentName: meta.block.header.eml meta.mapping.value.header.eml
+        patterns:
+          - include: '#id-reference-header-value-items'
+      - include: '#root-headers-and-body'
+
   - begin: ^((?i:Content-Type))(:)[ \t]*((?i:multipart/[\w.-]+))\b
     beginCaptures:
       '1':
@@ -80,18 +133,57 @@ patterns:
         name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
       '3':
         name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
-    end: (?=not)possible
+    end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
     patterns:
       - include: '#header-value-rest'
       - include: '#root-multipart-headers-and-body'
 
-  - begin: ^((?i:(?!Content-Type\b|Content-Transfer-Encoding\b)[a-z0-9-]+))\b(:)
+  - begin: ^((?i:MIME-Version|Content-Disposition|Content-Description))(:)
     beginCaptures:
       '1':
         name: meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml keyword.other.eml
       '2':
         name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
-    end: (?=not)possible
+    end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
+    patterns:
+      - include: '#header-value-rest'
+      - include: '#root-headers-and-body'
+
+  - begin: |-
+      ^(?x:(
+        ARC-[A-Za-z0-9-]+|
+        Authentication-Results|
+        (?:[xX]-)?(?:\w+-)*(?:DomainKey|DKIM|Message)-Signature|
+        Received-SPF
+      ))(:)
+    beginCaptures:
+      '1':
+        name: meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml support.type.header.eml
+      '2':
+        name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
+    end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
+    patterns:
+      - include: '#header-value-rest'
+      - include: '#root-headers-and-body'
+
+  - begin: ^((?i:x-[a-z0-9-]+))\b(:)
+    beginCaptures:
+      '1':
+        name: meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml entity.other.attribute-name.header.eml
+      '2':
+        name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
+    end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
+    patterns:
+      - include: '#header-value-rest'
+      - include: '#root-headers-and-body'
+
+  - begin: ^((?i:(?!Content-Type\b|Content-Transfer-Encoding\b)[a-z0-9-]+))\b(:)
+    beginCaptures:
+      '1':
+        name: meta.block.header.eml meta.mapping.key.header.eml meta.symbol.headers.eml entity.name.tag.header.eml
+      '2':
+        name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
+    end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
     patterns:
       - include: '#header-value-rest'
       - include: '#root-headers-and-body'
@@ -112,7 +204,7 @@ repository:
             name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
           '3':
             name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         patterns:
           - include: '#header-value-rest'
           - include: '#root-multipart-headers-and-body'
@@ -127,7 +219,7 @@ repository:
             name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
           '4':
             name: meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         patterns:
           - include: '#content-type-header-rest'
           - include: '#root-image-headers-and-body'
@@ -142,11 +234,11 @@ repository:
             name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
           '4':
             name: meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         patterns:
           - include: '#content-type-header-rest'
           - begin: ^[ \t]*\n
-            end: (?=not)possible
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
             contentName: meta.region.body.email
             patterns:
               - include: '#embedded-rfc822'
@@ -162,11 +254,11 @@ repository:
             name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
           '4':
             name: meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         patterns:
           - include: '#content-type-header-rest'
           - begin: ^[ \t]*\n
-            end: (?=not)possible
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
             contentName: meta.region.body.email
             patterns:
               - include: '#headers'
@@ -182,17 +274,17 @@ repository:
             name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
           '4':
             name: meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         patterns:
           - include: '#content-type-header-rest'
           - begin: ^[ \t]*\n
-            end: (?=not)possible
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
             contentName: meta.region.body.email
             patterns:
               - include: '#body-calendar-items'
           - include: '#headers'
 
-      - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/x-(?:diff|patch))|(text/x-(?:diff|patch)))\b
+      - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)(?:text/x-(?:diff|patch)|application/x-patch))|((?:text/x-(?:diff|patch)|application/x-patch)))\b
         beginCaptures:
           '1':
             name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
@@ -202,17 +294,17 @@ repository:
             name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
           '4':
             name: meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         patterns:
           - include: '#content-type-header-rest'
           - begin: ^[ \t]*\n
-            end: (?=not)possible
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
             contentName: meta.region.body.email source.diff
             patterns:
               - include: source.diff
           - include: '#headers'
 
-      - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/(?:watch-)?html)|(text/(?:watch-)?html))\b
+      - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/(?:x-amp-)?html)|(text/(?:x-amp-)?html))\b
         beginCaptures:
           '1':
             name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
@@ -222,7 +314,7 @@ repository:
             name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
           '4':
             name: meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         patterns:
           - include: '#content-type-header-rest'
           - begin: ^((?i:Content-Transfer-Encoding))(:)[ \t]*(base64)\b
@@ -233,7 +325,7 @@ repository:
                 name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
               '3':
                 name: meta.block.header.eml constant.language.eml
-            end: (?=not)possible
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
             patterns:
               - include: '#header-value-rest'
               - include: '#root-base64-headers-and-body'
@@ -245,18 +337,18 @@ repository:
                 name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
               '3':
                 name: meta.block.header.eml constant.language.eml
-            end: (?=not)possible
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
             patterns:
               - include: '#header-value-rest'
               - begin: ^[ \t]*\n
-                end: (?=not)possible
+                end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
                 contentName: meta.region.body.email text.html.basic
                 patterns:
                   - include: '#quoted-printable'
                   - include: text.html.basic
               - include: '#headers'
           - begin: ^[ \t]*\n
-            end: (?=not)possible
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
             contentName: meta.region.body.email text.html.basic
             patterns:
               - include: text.html.basic
@@ -272,14 +364,46 @@ repository:
             name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
           '4':
             name: meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         patterns:
           - include: '#content-type-header-rest'
           - begin: ^[ \t]*\n
-            end: (?=not)possible
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
             contentName: meta.region.body.email text.xml
             patterns:
               - include: text.xml
+          - include: '#headers'
+
+      - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)(?:text|application)/(?:[\w.+-]+\+)?json)|((?:text|application)/(?:[\w.+-]+\+)?json))\b
+        beginCaptures:
+          '1':
+            name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
+          '2':
+            name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
+          '3':
+            name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
+          '4':
+            name: meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
+        patterns:
+          - include: '#content-type-header-rest'
+          - begin: ^((?i:Content-Transfer-Encoding))(:)[ \t]*(base64)\b
+            beginCaptures:
+              '1':
+                name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
+              '2':
+                name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
+              '3':
+                name: meta.block.header.eml constant.language.eml
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
+            patterns:
+              - include: '#header-value-rest'
+              - include: '#root-base64-headers-and-body'
+          - begin: ^[ \t]*\n
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
+            contentName: meta.region.body.email source.json
+            patterns:
+              - include: source.json
           - include: '#headers'
 
       - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)[a-zA-Z0-9.+-]+/[a-zA-Z0-9.+-]+)|([a-zA-Z0-9.+-]+/[a-zA-Z0-9.+-]+))\b
@@ -292,7 +416,7 @@ repository:
             name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
           '4':
             name: meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         patterns:
           - include: '#content-type-header-rest'
           - begin: ^((?i:Content-Transfer-Encoding))(:)[ \t]*(quoted-printable)\b
@@ -303,7 +427,7 @@ repository:
                 name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
               '3':
                 name: meta.block.header.eml constant.language.eml
-            end: (?=not)possible
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
             patterns:
               - include: '#header-value-rest'
               - include: '#root-qp-headers-and-body'
@@ -315,12 +439,12 @@ repository:
                 name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
               '3':
                 name: meta.block.header.eml constant.language.eml
-            end: (?=not)possible
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
             patterns:
               - include: '#header-value-rest'
               - include: '#root-base64-headers-and-body'
           - begin: ^[ \t]*\n
-            end: (?=not)possible
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
             contentName: meta.region.body.email
             patterns:
               - include: '#body-default-items'
@@ -334,7 +458,7 @@ repository:
             name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
           '3':
             name: meta.block.header.eml constant.language.eml
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         patterns:
           - include: '#header-value-rest'
           - include: '#root-qp-headers-and-body'
@@ -347,20 +471,20 @@ repository:
             name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
           '3':
             name: meta.block.header.eml constant.language.eml
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         patterns:
           - include: '#header-value-rest'
           - include: '#root-base64-headers-and-body'
 
       - begin: ^[ \t]*\n
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         contentName: meta.region.body.email
         patterns:
           - begin: ^(\S[^\n]*)(?:\n|$)
             beginCaptures:
               '1':
                 name: meta.symbol.part.implicit.eml
-            end: (?=not)possible
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
             patterns:
               - include: '#body-default-items'
 
@@ -369,7 +493,7 @@ repository:
   root-multipart-headers-and-body:
     patterns:
       - begin: ^[ \t]*\n
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         patterns:
           # Top-level closing boundary transitions permanently to epilogue
           - begin: ^(--)(['()+_,./:=?-]*[a-zA-Z0-9][a-zA-Z0-9'()+_,./:=?-]*)(--)([ \t]*)$
@@ -383,7 +507,7 @@ repository:
               '4':
                 name: meta.boundary.eml
             contentName: meta.block.body.eml
-            end: (?=not)possible
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
             patterns:
               - include: '#plaintext-blockquote'
               - include: '#common'
@@ -412,7 +536,7 @@ repository:
   root-image-headers-and-body:
     patterns:
       - begin: ^[ \t]*\n
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         contentName: meta.region.body.email
         patterns:
           - include: '#base64-image-line'
@@ -430,13 +554,13 @@ repository:
             name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
           '4':
             name: meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         patterns:
           - include: '#content-type-header-rest'
           - include: '#root-image-headers-and-body'
       - include: '#content-type-symbol-header'
       - begin: ^[ \t]*\n
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         contentName: meta.region.body.email
         patterns:
           - include: '#base64-line'
@@ -444,7 +568,7 @@ repository:
 
   root-qp-headers-and-body:
     patterns:
-      - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/(?:watch-)?html)|(text/(?:watch-)?html))\b
+      - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/(?:x-amp-)?html)|(text/(?:x-amp-)?html))\b
         beginCaptures:
           '1':
             name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
@@ -454,11 +578,11 @@ repository:
             name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
           '4':
             name: meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         patterns:
           - include: '#content-type-header-rest'
           - begin: ^[ \t]*\n
-            end: (?=not)possible
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
             contentName: meta.region.body.email text.html.basic
             patterns:
               - include: '#quoted-printable'
@@ -474,18 +598,37 @@ repository:
             name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
           '4':
             name: meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         patterns:
           - include: '#content-type-header-rest'
           - begin: ^[ \t]*\n
-            end: (?=not)possible
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
             contentName: meta.region.body.email text.xml
             patterns:
               - include: text.xml
           - include: '#headers'
+      - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)(?:text|application)/(?:[\w.+-]+\+)?json)|((?:text|application)/(?:[\w.+-]+\+)?json))\b
+        beginCaptures:
+          '1':
+            name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
+          '2':
+            name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
+          '3':
+            name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
+          '4':
+            name: meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
+        patterns:
+          - include: '#content-type-header-rest'
+          - begin: ^[ \t]*\n
+            end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
+            contentName: meta.region.body.email source.json
+            patterns:
+              - include: source.json
+          - include: '#headers'
       - include: '#content-type-symbol-header'
       - begin: ^[ \t]*\n
-        end: (?=not)possible
+        end: ^(?=From[ \t]+\S+[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+)
         contentName: meta.region.body.email
         patterns:
           - include: '#quoted-printable'
@@ -622,8 +765,8 @@ repository:
               - include: '#body-calendar-items'
           - include: '#headers'
 
-      # Diff / Patch (text/x-diff, text/x-patch)
-      - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/x-(?:diff|patch))|(text/x-(?:diff|patch)))\b
+      # Diff / Patch (text/x-diff, text/x-patch, application/x-patch)
+      - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)(?:text/x-(?:diff|patch)|application/x-patch))|((?:text/x-(?:diff|patch)|application/x-patch)))\b
         beginCaptures:
           '1':
             name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
@@ -644,7 +787,7 @@ repository:
           - include: '#headers'
 
       # HTML part
-      - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/(?:watch-)?html)|(text/(?:watch-)?html))\b
+      - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/(?:x-amp-)?html)|(text/(?:x-amp-)?html))\b
         beginCaptures:
           '1':
             name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
@@ -713,6 +856,39 @@ repository:
             contentName: meta.region.body.email text.xml
             patterns:
               - include: text.xml
+          - include: '#headers'
+
+      # JSON part
+      - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)(?:text|application)/(?:[\w.+-]+\+)?json)|((?:text|application)/(?:[\w.+-]+\+)?json))\b
+        beginCaptures:
+          '1':
+            name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
+          '2':
+            name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
+          '3':
+            name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
+          '4':
+            name: meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml
+        end: ^(?=--['()+_,./:=?-]*[a-zA-Z0-9][a-zA-Z0-9'()+_,./:=?-]*(?:--)?[ \t]*$)
+        patterns:
+          - include: '#content-type-header-rest'
+          - begin: ^((?i:Content-Transfer-Encoding))(:)[ \t]*(base64)\b
+            beginCaptures:
+              '1':
+                name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
+              '2':
+                name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
+              '3':
+                name: meta.block.header.eml constant.language.eml
+            end: ^(?=--['()+_,./:=?-]*[a-zA-Z0-9][a-zA-Z0-9'()+_,./:=?-]*(?:--)?[ \t]*$)
+            patterns:
+              - include: '#header-value-rest'
+              - include: '#part-base64-headers-and-body'
+          - begin: ^[ \t]*\n
+            end: ^(?=--['()+_,./:=?-]*[a-zA-Z0-9][a-zA-Z0-9'()+_,./:=?-]*(?:--)?[ \t]*$)
+            contentName: meta.region.body.email source.json
+            patterns:
+              - include: source.json
           - include: '#headers'
 
       # Plain text or generic MIME part
@@ -833,7 +1009,7 @@ repository:
 
   part-qp-headers-and-body:
     patterns:
-      - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/(?:watch-)?html)|(text/(?:watch-)?html))\b
+      - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)text/(?:x-amp-)?html)|(text/(?:x-amp-)?html))\b
         beginCaptures:
           '1':
             name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
@@ -872,6 +1048,25 @@ repository:
             patterns:
               - include: text.xml
           - include: '#headers'
+      - begin: ^((?i:Content-Type))(:)[ \t]*(?:((?![^\n]*\b(?i:name)\*?=)(?:text|application)/(?:[\w.+-]+\+)?json)|((?:text|application)/(?:[\w.+-]+\+)?json))\b
+        beginCaptures:
+          '1':
+            name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
+          '2':
+            name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
+          '3':
+            name: meta.block.header.eml meta.symbol.part.eml entity.name.enum.eml
+          '4':
+            name: meta.block.header.eml meta.symbol.attachment.eml entity.name.enum.eml
+        end: ^(?=--['()+_,./:=?-]*[a-zA-Z0-9][a-zA-Z0-9'()+_,./:=?-]*(?:--)?[ \t]*$)
+        patterns:
+          - include: '#content-type-header-rest'
+          - begin: ^[ \t]*\n
+            end: ^(?=--['()+_,./:=?-]*[a-zA-Z0-9][a-zA-Z0-9'()+_,./:=?-]*(?:--)?[ \t]*$)
+            contentName: meta.region.body.email source.json
+            patterns:
+              - include: source.json
+          - include: '#headers'
       - include: '#content-type-symbol-header'
       - begin: ^[ \t]*\n
         end: ^(?=--['()+_,./:=?-]*[a-zA-Z0-9][a-zA-Z0-9'()+_,./:=?-]*(?:--)?[ \t]*$)
@@ -891,11 +1086,11 @@ repository:
   # =========================================================================
   headers:
     patterns:
-      # Special headers
+      # Standard headers (RFC 5322)
       - begin: ^((?i:From|To|Cc|Bcc|Date))(:)
         beginCaptures:
           '1':
-            name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
+            name: meta.block.header.eml meta.mapping.key.header.eml entity.name.tag.header.eml
           '2':
             name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
         end: ^(?=\S|$)
@@ -906,7 +1101,7 @@ repository:
       - begin: ^(Subject)(:)[ \t]*
         beginCaptures:
           '1':
-            name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
+            name: meta.block.header.eml meta.mapping.key.header.eml entity.name.tag.header.eml
           '2':
             name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
         end: ^(?=\S|$)
@@ -917,13 +1112,24 @@ repository:
       - begin: ^((?i:Message-ID))(:)
         beginCaptures:
           '1':
-            name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
+            name: meta.block.header.eml meta.mapping.key.header.eml entity.name.tag.header.eml
           '2':
             name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
         end: ^(?=\S|$)
         contentName: meta.block.header.eml meta.mapping.value.header.eml
         patterns:
           - include: '#message-id-header-value-items'
+
+      - begin: ^((?i:In-Reply-To|References))(:)
+        beginCaptures:
+          '1':
+            name: meta.block.header.eml meta.mapping.key.header.eml entity.name.tag.header.eml
+          '2':
+            name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
+        end: ^(?=\S|$)
+        contentName: meta.block.header.eml meta.mapping.value.header.eml
+        patterns:
+          - include: '#id-reference-header-value-items'
 
       # Received Hop Header (RFC 5321 §4.4 / RFC 5322 §3.6.7)
       - begin: ^((?i:Received))(:)
@@ -937,17 +1143,40 @@ repository:
         patterns:
           - include: '#received-header-value-items'
 
-      # Security Headers
+      # MIME Structural Headers (RFC 2045 / RFC 2183)
+      - begin: ^((?i:Content-ID))(:)
+        beginCaptures:
+          '1':
+            name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
+          '2':
+            name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
+        end: ^(?=\S|$)
+        contentName: meta.block.header.eml meta.mapping.value.header.eml
+        patterns:
+          - include: '#id-reference-header-value-items'
+
+      - begin: ^((?i:MIME-Version|Content-Disposition|Content-Description))(:)
+        beginCaptures:
+          '1':
+            name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
+          '2':
+            name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
+        end: ^(?=\S|$)
+        contentName: meta.block.header.eml meta.mapping.value.header.eml
+        patterns:
+          - include: '#header-value-items'
+
+      # Authentication & Security Headers
       - begin: |-
           ^(?x:(
-            ARC-Seal|
-            (?:ARC-)?(?:Authentication-Results)|
+            ARC-[A-Za-z0-9-]+|
+            Authentication-Results|
             (?:[xX]-)?(?:\w+-)*(?:DomainKey|DKIM|Message)-Signature|
             Received-SPF
           ))(:)
         beginCaptures:
           '1':
-            name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
+            name: meta.block.header.eml meta.mapping.key.header.eml support.type.header.eml
           '2':
             name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
         end: ^(?=\S|$)
@@ -969,11 +1198,23 @@ repository:
         patterns:
           - include: '#header-value-items'
 
-      # Generic headers
-      - begin: ^((?i:(?:x-)?[a-z0-9-]+))\b(:)
+      # Custom X-* Headers
+      - begin: ^((?i:x-[a-z0-9-]+))\b(:)
         beginCaptures:
           '1':
-            name: meta.block.header.eml meta.mapping.key.header.eml keyword.other.eml
+            name: meta.block.header.eml meta.mapping.key.header.eml entity.other.attribute-name.header.eml
+          '2':
+            name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
+        end: ^(?=\S|$)
+        contentName: meta.block.header.eml meta.mapping.value.header.eml
+        patterns:
+          - include: '#header-value-items'
+
+      # Generic headers
+      - begin: ^((?i:[a-z0-9-]+))\b(:)
+        beginCaptures:
+          '1':
+            name: meta.block.header.eml meta.mapping.key.header.eml entity.name.tag.header.eml
           '2':
             name: meta.block.header.eml punctuation.separator.mapping.key-value.eml
         end: ^(?=\S|$)
@@ -1064,9 +1305,41 @@ repository:
             name: punctuation.definition.string.end.eml
       - include: '#header-value-items'
 
+  id-reference-header-value-items:
+    patterns:
+      - include: '#header-comment'
+      - match: (<)((?i:[-a-z0-9._+!#$%&'*/=?^`{|}~]+@[-a-z0-9.]+))(>)
+        captures:
+          '1':
+            name: punctuation.definition.string.begin.eml
+          '2':
+            name: entity.name.label.eml
+          '3':
+            name: punctuation.definition.string.end.eml
+      - include: '#header-value-items'
+
   header-value-items:
     patterns:
       - include: '#header-comment'
+      # Empty bounce path (e.g. Return-Path: <>)
+      - match: (?:^|(?<=[ \t:,]))(<)(>)(?=[ \t;,\r\n]|$)
+        name: constant.language.null-sender.eml
+        captures:
+          '1':
+            name: punctuation.definition.string.begin.eml
+          '2':
+            name: punctuation.definition.string.end.eml
+      # Unquoted display name before <user@domain> (e.g. From: Jane Doe <jane@example.com>)
+      - match: (?:^|(?<=[:,]))[ \t]+([^\s"<>,;:=()?@](?:[^"<>,;:=()@\r\n]{0,120}[^\s"<>,;:=()?@])?)[ \t]+(<)((?i:[-a-z0-9._+]+@[-a-z0-9.]+))(>)
+        captures:
+          '1':
+            name: string.unquoted.display-name.eml
+          '2':
+            name: punctuation.definition.string.begin.eml
+          '3':
+            name: markup.underline.link.email.eml
+          '4':
+            name: punctuation.definition.string.end.eml
       - include: '#common'
       - begin: \b([a-zA-Z0-9-]+)\b(=)(?!\s|=)
         beginCaptures:
@@ -1250,8 +1523,14 @@ repository:
 
   plaintext-blockquote:
     patterns:
-      - match: ^>{1,8}
-        name: punctuation.section.block.begin.eml
+      - begin: ^(?:>[ \t]*){1,8}
+        beginCaptures:
+          '0':
+            name: punctuation.definition.comment.eml
+        end: $
+        name: markup.quote.eml comment.line.quote.eml
+        patterns:
+          - include: '#common'
 
   quoted-printable:
     patterns:
@@ -1267,6 +1546,7 @@ repository:
     patterns:
       # RFC 2047 Quoted-Printable (single-line bounded per Section 5)
       - begin: (=\?)((?i:[a-z0-9_.-]+(?:\*[a-z0-9_.-]+)?))(\?)([qQ])(\?)
+        name: meta.encoded-word.eml
         beginCaptures:
           '1':
             name: punctuation.definition.string.begin.eml
@@ -1289,6 +1569,7 @@ repository:
 
       # RFC 2047 Base64 (single-line bounded per Section 5)
       - begin: (=\?)((?i:[a-z0-9_.-]+(?:\*[a-z0-9_.-]+)?))(\?)([bB])(\?)
+        name: meta.encoded-word.eml
         beginCaptures:
           '1':
             name: punctuation.definition.string.begin.eml
