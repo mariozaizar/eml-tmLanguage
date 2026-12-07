@@ -35,11 +35,11 @@ See **[FEATURES.md](FEATURES.md)** for the complete feature guide and editor com
 
 ### Sublime Text 3
 
-Install **EML (E-Mail)** via Package Control, or clone directly into your Sublime Text 3 `Packages` directory (macOS example):
-
-```bash
-git clone https://github.com/mariozaizar/eml-tmLanguage.git "$HOME/Library/Application Support/Sublime Text 3/Packages/Email"
-```
+1. Open the Command Palette:
+   - **macOS**: `Cmd+Shift+P`
+   - **Windows / Linux**: `Ctrl+Shift+P`
+2. Choose **Package Control: Install Package**.
+3. Search for **EML (E-Mail)** and press `Enter`.
 
 ### TextMate 2 (macOS)
 
@@ -47,7 +47,7 @@ git clone https://github.com/mariozaizar/eml-tmLanguage.git "$HOME/Library/Appli
 2. Double-click `email.tmBundle` (or right-click and choose **Open With → TextMate**).
 3. Click **Yes** when prompted to install the **Email** bundle.
 
-For Linux/Windows Sublime Text 3 paths, local development symlinks (`./scripts/link_sublime.sh`), and verification steps, see **[INSTALL.md](INSTALL.md)**.
+For manual git setup, local development symlinks (`./scripts/link_sublime.sh`), and verification steps, see **[INSTALL.md](INSTALL.md)**.
 
 ## FAQ
 
