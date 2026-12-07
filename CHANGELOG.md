@@ -11,8 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-#### Installation Documentation Refresh
-- Updated the Sublime Text 3 installation sections in `README.md` and `INSTALL.md` to lead with the step-by-step Package Control flow (keeping manual git clone and `./scripts/link_sublime.sh` details in `INSTALL.md`) and added `zed-email` to `INSTALL.md` ([#14](https://github.com/mariozaizar/eml-tmLanguage/pull/14)).
+#### Installation & Release Documentation Refresh
+- Updated the Sublime Text 3 installation sections in `README.md` and `INSTALL.md` to lead with the step-by-step Package Control flow (keeping manual git clone and `./scripts/link_sublime.sh` details in `INSTALL.md`), added `zed-email` to `INSTALL.md`, and documented Package Control distribution and pre-release checks in `RELEASE.md` ([#14](https://github.com/mariozaizar/eml-tmLanguage/pull/14)).
 
 ## [0.2.4] - 2026-12-06
 
