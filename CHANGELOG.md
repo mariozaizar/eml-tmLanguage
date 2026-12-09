@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-09
+
+### Added
+
+#### Project TODO Checklist
+- Added `TODO.md` tracking upcoming feature parity items for Sublime Text 3 and TextMate 2 ([#14](https://github.com/mariozaizar/eml-tmLanguage/pull/14)).
+
+### Changed
+
+#### Installation & Release Documentation Refresh
+- Updated the Sublime Text 3 installation sections in `README.md` and `INSTALL.md` to lead with the step-by-step Package Control flow (keeping manual git clone and `./scripts/link_sublime.sh` details in `INSTALL.md`), and documented Package Control distribution and pre-release checks in `RELEASE.md` ([#14](https://github.com/mariozaizar/eml-tmLanguage/pull/14)).
+
 ## [0.2.4] - 2026-12-06
 
 ### Added
@@ -174,7 +186,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### Initial Release
 - Added `.tmLanguage` / `.YAML-tmLanguage` email syntax highlighting grammar (`eml-tmLanguage`) and initial documentation.
 
-[Unreleased]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.4...HEAD
+[Unreleased]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.5...HEAD
+[0.2.5]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.1...v0.2.2
