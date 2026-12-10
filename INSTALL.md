@@ -42,7 +42,9 @@ Once installed, open any `.eml`, `.msg`, `.mbx`, `.mbox`, or `.mboxz` file — S
 
 ### Double-Click Installation (Recommended)
 
-1. Download the latest release archive (or clone this repository).
+Pre-packaged `email.tmBundle-vX.Y.Z.zip` archives and `SHA256SUMS.txt` checksums are attached to every release on **[GitHub Releases](https://github.com/mariozaizar/eml-tmLanguage/releases/latest)**:
+
+1. Download `email.tmBundle-vX.Y.Z.zip` from the latest release (optionally verify it with `shasum -a 256 -c SHA256SUMS.txt`) and unzip it.
 2. Double-click `email.tmBundle` in Finder, or right-click and select **Open With → TextMate**.
 3. Click **Yes** when TextMate asks: *"Would you like to install the 'Email' bundle?"*
 4. Confirm installation in **TextMate → Settings (or Preferences) → Bundles** and search for **Email**.

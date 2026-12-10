@@ -22,8 +22,10 @@ This package follows [Semantic Versioning (SemVer)](https://semver.org/) within 
 When a PR introducing a new `0.2.x` version heading in `CHANGELOG.md` is merged into `master`, GitHub Actions automatically:
 
 - Detects the new version, enforces the `< v0.3.0` ceiling, and confirms no matching tag exists yet.
+- Verifies grammar synchronization (`scripts/build_grammar.py --check`) and runs the Python unit test suite.
+- Packages `email.tmBundle-v0.2.Z.zip` (excluding build-only `.YAML-tmLanguage` source files) and generates `SHA256SUMS.txt`.
 - Extracts the release notes for that version from `CHANGELOG.md`.
-- Creates and pushes the annotated `v0.2.Z` tag and publishes the **GitHub Release**.
+- Creates and pushes the annotated `v0.2.Z` tag and attaches `email.tmBundle-v0.2.Z.zip` + `SHA256SUMS.txt` to the **GitHub Release**.
 
 If no new version is declared (or the tag already exists), the workflow skips cleanly.
 
