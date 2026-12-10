@@ -43,7 +43,7 @@ See **[FEATURES.md](FEATURES.md)** for the complete feature guide and editor com
 
 ### TextMate 2 (macOS)
 
-1. Download or clone this repository.
+1. Download `email.tmBundle-vX.Y.Z.zip` from the latest **[GitHub Release](https://github.com/mariozaizar/eml-tmLanguage/releases/latest)** and unzip it.
 2. Double-click `email.tmBundle` (or right-click and choose **Open With → TextMate**).
 3. Click **Yes** when prompted to install the **Email** bundle.
 

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-09
+
+### Added
+
+#### TextMate Bundle Release Artifacts
+- Updated `.github/workflows/release.yml` to verify grammar sync and unit tests, package a ready-to-install `email.tmBundle-vX.Y.Z.zip` archive (excluding build-only `.YAML-tmLanguage` source) plus `SHA256SUMS.txt`, and attach both assets to each GitHub Release.
+
+### Changed
+
+#### TextMate 2 Installation & Release Documentation
+- Updated `README.md`, `INSTALL.md`, and `RELEASE.md` to point TextMate 2 users directly to the pre-packaged `email.tmBundle-vX.Y.Z.zip` download and SHA-256 verification on GitHub Releases.
+
 ## [0.2.5] - 2026-12-09
 
 ### Added
@@ -186,7 +198,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### Initial Release
 - Added `.tmLanguage` / `.YAML-tmLanguage` email syntax highlighting grammar (`eml-tmLanguage`) and initial documentation.
 
-[Unreleased]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.5...HEAD
+[Unreleased]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.6...HEAD
+[0.2.6]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/mariozaizar/eml-tmLanguage/compare/v0.2.2...v0.2.3

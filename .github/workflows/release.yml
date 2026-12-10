@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to release (e.g. 0.2.1 or v0.2.1)'
+        description: 'Version to release (e.g. 0.2.6 or v0.2.6)'
         required: true
         type: string
   push:
@@ -75,7 +75,7 @@ jobs:
           if [ "$SKIP" != "true" ]; then
             # Validate Semantic Versioning (X.Y.Z or X.Y.Z-rc1)
             if ! [[ "$CLEAN_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-              echo "::error::Invalid version format: $CLEAN_VERSION. Expected SemVer format (e.g., 0.2.4)."
+              echo "::error::Invalid version format: $CLEAN_VERSION. Expected SemVer format (e.g., 0.2.6)."
               exit 1
             fi
             # Enforce < v0.3.0 ceiling (0.2.x only due to ST4 Package Control routing)
@@ -88,6 +88,25 @@ jobs:
           echo "skip=${SKIP}" >> "$GITHUB_OUTPUT"
           echo "version=${CLEAN_VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Validate grammar and Python tests
+        if: steps.vars.outputs.skip != 'true'
+        run: |
+          python3 scripts/build_grammar.py --check
+          python3 -m py_compile email_plugin.py scripts/build_grammar.py
+          python3 -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Package TextMate bundle and checksums
+        if: steps.vars.outputs.skip != 'true'
+        env:
+          TAG: ${{ steps.vars.outputs.tag }}
+        run: |
+          BUNDLE_ARCHIVE="email.tmBundle-${TAG}.zip"
+          zip -r "$BUNDLE_ARCHIVE" email.tmBundle \
+            -x "email.tmBundle/Syntaxes/email.YAML-tmLanguage" \
+            -x "**/.DS_Store"
+          sha256sum "$BUNDLE_ARCHIVE" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
 
       - name: Extract release notes from CHANGELOG.md
         if: steps.vars.outputs.skip != 'true'
@@ -106,7 +125,7 @@ jobs:
           if os.path.exists("CHANGELOG.md"):
               with open("CHANGELOG.md", "r", encoding="utf-8") as f:
                   content = f.read()
-              pattern = rf"## \[{re.escape(version)}\](?: - [^\n]+)?\n(.*?)(?=\n## \[|\Z)"
+              pattern = rf"## \[{re.escape(version)}\](?: - [^\n]+)?\n(.*?)(?=\n## \[|\n\[[^\]]+\]:|\Z)"
               match = re.search(pattern, content, re.DOTALL)
               if match:
                   notes = match.group(1).strip()
@@ -135,14 +154,18 @@ jobs:
       - name: Publish GitHub Release
         if: steps.vars.outputs.skip != 'true'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.vars.outputs.tag }}
         run: |
+          BUNDLE_ARCHIVE="email.tmBundle-${TAG}.zip"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists. Updating notes..."
+            echo "Release $TAG already exists. Updating notes and assets..."
             gh release edit "$TAG" --notes-file RELEASE_NOTES.md
+            gh release upload "$TAG" "$BUNDLE_ARCHIVE" SHA256SUMS.txt --clobber
           else
             gh release create "$TAG" \
+              "$BUNDLE_ARCHIVE" \
+              SHA256SUMS.txt \
               --title "$TAG" \
               --notes-file RELEASE_NOTES.md
           fi
