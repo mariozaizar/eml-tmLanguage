@@ -4,7 +4,7 @@ contact_links:
     url: https://github.com/mariozaizar/eml-tmLanguage/security/advisories/new
     about: Please report security issues privately through GitHub Security Advisories instead of public issues.
   - name: Feature Guide & Documentation
-    url: https://github.com/mariozaizar/eml-tmLanguage/blob/master/FEATURES.md
+    url: https://github.com/mariozaizar/eml-tmLanguage/blob/main/FEATURES.md
     about: Browse currently supported email highlighting features in Sublime Text 3 and TextMate 2.
   - name: Looking for Sublime Text 4 or bat?
     url: https://github.com/mariozaizar/email.sublime-syntax
