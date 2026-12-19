@@ -23,5 +23,5 @@ For complete operational details, verification commands, and architectural const
    - YAML: 2-space indentation; Python: 4-space PEP 8; XML plists: tabs; Unix `LF` line endings everywhere.
 
 5. **PR & Versioning Guidelines**:
-   - Never push commits directly to the default branch (`master`/`main`) or attempt to merge PRs; merging is strictly reserved for human maintainers.
-   - Stage the proposed version block in `CHANGELOG.md` with today's date (`YYYY-MM-DD`) and update comparison links; merging to `master` triggers automated GitHub Releases via `.github/workflows/release.yml`.
+   - Never push commits directly to the default branch (`main`) or attempt to merge PRs; merging is strictly reserved for human maintainers.
+   - Stage the proposed version block in `CHANGELOG.md` with today's date (`YYYY-MM-DD`) and update comparison links; merging to `main` triggers automated GitHub Releases via `.github/workflows/release.yml`.

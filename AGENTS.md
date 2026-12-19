@@ -54,8 +54,8 @@ plutil -lint email.tmBundle/info.plist email.tmBundle/Syntaxes/email.tmLanguage 
 
 ## 4. Pull Request & Contribution Rules
 
-- **Branch Protection & Direct Pushes**: AI agents must **never** push commits directly to the default branch (`master` or `main`). All work must be developed on a dedicated feature or topic branch and submitted via a Pull Request.
-- **No Self-Merging**: AI agents must **never** merge Pull Requests into the default branch (`master` or `main`). PR reviews, approvals, and merging are strictly reserved for human maintainers, as merging to the default branch automatically triggers `.github/workflows/release.yml` to tag and publish the release.
+- **Branch Protection & Direct Pushes**: AI agents must **never** push commits directly to the default branch (`main`). All work must be developed on a dedicated feature or topic branch and submitted via a Pull Request.
+- **No Self-Merging**: AI agents must **never** merge Pull Requests into the default branch (`main`). PR reviews, approvals, and merging are strictly reserved for human maintainers, as merging to the default branch automatically triggers `.github/workflows/release.yml` to tag and publish the release.
 - **Focused Scope**: Keep changes focused on a single feature, scope fix, or enhancement.
 - **Changelog & Full Release Preparation**:
   - AI agents **must** do all the work required to prepare a complete release in their PRs.

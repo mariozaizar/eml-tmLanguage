@@ -73,7 +73,7 @@ Open sample emails in [tests/fixtures/emails/](tests/fixtures/emails/) (synced f
 
 ## Submitting Pull Requests
 
-1. Create a feature branch from `master`.
+1. Create a feature branch from `main`.
 2. Keep PRs focused on a single change or fix.
 3. Attach **before / after screenshots** illustrating any visual changes in highlighting.
 4. Fill out the checklist in the [Pull Request Template](.github/PULL_REQUEST_TEMPLATE.md).
