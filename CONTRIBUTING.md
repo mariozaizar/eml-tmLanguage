@@ -71,6 +71,10 @@ Open sample emails in [tests/fixtures/emails/](tests/fixtures/emails/) (synced f
 - This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md).
 - Please do not open public issues for security vulnerabilities — see [SECURITY.md](SECURITY.md) for confidential disclosure.
 
+## AI Contribution Policy
+
+AI-assisted contributions are welcome when backed by human review, local verification, and human communication; unattended automated pull requests are not permitted. See [AI_POLICY.md](AI_POLICY.md) and [AGENTS.md](AGENTS.md) for details.
+
 ## Submitting Pull Requests
 
 1. Create a feature branch from `main`.
